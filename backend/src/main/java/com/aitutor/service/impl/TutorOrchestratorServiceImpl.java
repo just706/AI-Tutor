@@ -1,6 +1,7 @@
 package com.aitutor.service.impl;
 
 import com.aitutor.dto.AiChatRequest;
+import com.aitutor.ai.AiStreamConsumer;
 import com.aitutor.ai.TutorChatPlan;
 import com.aitutor.ai.TutorTurnContext;
 import com.aitutor.entity.KnowledgePoint;
@@ -71,6 +72,13 @@ public class TutorOrchestratorServiceImpl implements TutorOrchestratorService {
     public OrchestratorChatVO chat(AiChatRequest request, TutorChatPlan plan, TutorTurnContext context) {
         // 教师复用已确定的计划，同一次模型调用仍由普通聊天服务负责历史及调用记录。
         AiChatVO chat = aiChatService.chat(request, context);
+        return new OrchestratorChatVO(chat.getAnswer(), plan.intent(), plan.matchedKnowledgePoint(), plan.actions());
+    }
+
+    @Override
+    public OrchestratorChatVO chatStream(AiChatRequest request, TutorChatPlan plan,
+                                         TutorTurnContext context, AiStreamConsumer consumer) {
+        AiChatVO chat = aiChatService.chatStream(request, context, consumer);
         return new OrchestratorChatVO(chat.getAnswer(), plan.intent(), plan.matchedKnowledgePoint(), plan.actions());
     }
 

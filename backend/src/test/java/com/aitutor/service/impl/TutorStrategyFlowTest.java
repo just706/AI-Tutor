@@ -84,6 +84,37 @@ class TutorStrategyFlowTest {
 
     @AfterEach void clearUser() { UserContext.clear(); }
 
+    @Test void streamingKeepsStrategyAndSavesOnlyTheCompletedAnswer() {
+        when(client.stream(anyList(), any())).thenAnswer(invocation -> {
+            assertEquals("example_first", generationPlan(invocation.getArgument(0)).path("teachingStrategy").asText());
+            AiStreamConsumer output = invocation.getArgument(1);
+            output.accept("先看例子。");
+            assertEquals(1, savedMessages.size());
+            assertTrue(savedSteps.isEmpty());
+            output.accept("再总结。");
+            return new AiChatResult("先看例子。再总结。", 12, 8);
+        });
+        var fragments = new ArrayList<String>();
+        var result = tutor.chatStream(request("举个例子解释导数"), fragments::add);
+        assertEquals(result.getAnswer(), String.join("", fragments));
+        assertEquals(2, savedMessages.size());
+        assertEquals(result.getAnswer(), savedMessages.get(1).getMessageContent());
+        assertEquals(1, savedSteps.size());
+        assertEquals("example_first", result.getLearningSession().getTeachingStrategy());
+        verify(client, never()).chat(anyList());
+    }
+
+    @Test void streamingFailureDoesNotSavePartialAnswerOrAdvanceLearning() {
+        when(client.stream(anyList(), any())).thenAnswer(invocation -> {
+            ((AiStreamConsumer) invocation.getArgument(1)).accept("半截");
+            throw new AiServiceException("连接中断");
+        });
+        assertThrows(AiServiceException.class, () -> tutor.chatStream(request("解释导数"), ignored -> {}));
+        assertTrue(savedSteps.isEmpty());
+        assertTrue(savedMessages.stream().noneMatch(message -> "assistant".equals(message.getRole())));
+        verify(sessions, never()).updateById(any(LearningSession.class));
+    }
+
     @ParameterizedTest
     @CsvSource({
             "解释导数的含义,concept_first,learn,核心概念",

@@ -1,6 +1,7 @@
 package com.aitutor.service.impl;
 
 import com.aitutor.dto.AiChatRequest;
+import com.aitutor.ai.AiStreamConsumer;
 import com.aitutor.ai.TutorChatPlan;
 import com.aitutor.ai.TutorTurnContext;
 import com.aitutor.dto.TutorAgentChatRequest;
@@ -94,6 +95,16 @@ public class TutorAgentServiceImpl implements TutorAgentService {
     @Override
     @Transactional
     public TutorAgentChatVO chat(TutorAgentChatRequest request) {
+        return chatInternal(request, null);
+    }
+
+    @Override
+    @Transactional
+    public TutorAgentChatVO chatStream(TutorAgentChatRequest request, AiStreamConsumer consumer) {
+        return chatInternal(request, consumer);
+    }
+
+    private TutorAgentChatVO chatInternal(TutorAgentChatRequest request, AiStreamConsumer consumer) {
         Long userId = UserContext.getRequired().getId();
         Conversation conversation = requireOwnedConversation(userId, request.getConversationId());
 
@@ -108,6 +119,7 @@ public class TutorAgentServiceImpl implements TutorAgentService {
         LearningSession session = findOrCreateSession(userId, conversation.getId(), request.getLearningSessionId(), intent, detectedTopic);
         if (STATUS_COMPLETED.equals(session.getStatus())) throw new BusinessException(409, "本次学习已结束，请重新打开会话后开始新的学习。");
         if (request.getFlowAction() != null || session.getFlowState() != null) {
+            if (consumer != null) consumer.status("正在准备学习内容并检查题目…");
             return learningFlowService.advance(conversation, session, request, detectedTopic);
         }
         if ("rag".equals(conversation.getMode())) throw new BusinessException(400, "教材会话请使用教材问答入口，或开始依据教材学习。");
@@ -123,7 +135,10 @@ public class TutorAgentServiceImpl implements TutorAgentService {
 
         TutorTurnContext context = new TutorTurnContext(intent, topic, strategyDecision.getTeachingStrategy(),
                 strategyDecision.getNextAction(), strategyDecision.getStrategySource(), knowledgeMapContext);
-        OrchestratorChatVO orchestratorResult = tutorOrchestratorService.chat(chatRequest, plan, context);
+        if (consumer != null) consumer.status("正在组织讲解…");
+        OrchestratorChatVO orchestratorResult = consumer == null
+                ? tutorOrchestratorService.chat(chatRequest, plan, context)
+                : tutorOrchestratorService.chatStream(chatRequest, plan, context, consumer);
 
         updateSession(session, intent, topic, nextStatus, stepType, strategyDecision.getTeachingStrategy(),
                 strategyDecision.getNextAction());

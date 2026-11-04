@@ -2,7 +2,7 @@
 
 ## 通用约定
 
-接口前缀为 `/api`，成功响应为 `{code:200,message,data}`。认证接口为注册和登录；健康检查公开；其余接口需要 JWT。控制器通常返回 HTTP 200，业务结果由 `code` 表示，常见值为 400、401、403、404、409、500、600。
+接口前缀为 `/api`，普通接口成功响应为 `{code:200,message,data}`；聊天流式接口使用下文的 SSE 事件。认证接口为注册和登录；健康检查公开；其余接口需要 JWT。控制器通常返回 HTTP 200，业务结果由 `code` 表示，常见值为 400、401、403、404、409、500、600。
 
 请求字段和返回字段以 `backend/src/main/java/com/aitutor/dto`、`vo` 及控制器源码为准；本文只保留路由索引和关键行为，避免复制一份会漂移的 Java 类型定义。
 
@@ -15,6 +15,7 @@
 | 用户/档案 | `GET /api/users/me`；`GET /api/profile`；`PUT /api/profile` |
 | 会话 | `POST /api/conversations`；`GET /api/conversations`；`GET /api/conversations/{conversationId}`；`PUT /api/conversations/{conversationId}/documents`；`GET /api/conversations/{conversationId}/messages` |
 | AI 聊天 | `POST /api/ai/chat`；`POST /api/ai/orchestrator/chat`；`POST /api/tutor-agent/chat`；`POST /api/ai/rag/chat` |
+| 流式聊天 | `POST /api/tutor-agent/chat/stream`；`POST /api/ai/rag/chat/stream` |
 | 学习会话 | `GET /api/learning-sessions/active`；`POST /api/learning-sessions/{learningSessionId}/close` |
 | 记忆 | `GET /api/learner-memories`；`PATCH /api/learner-memories/{memoryId}/suppress`；`DELETE /api/learner-memories/{memoryId}` |
 | 知识点/地图 | `GET /api/knowledge-points/tree`；`GET /api/knowledge-map/graph` |
@@ -29,7 +30,24 @@
 | 个人图谱 | `POST /api/personal-graph/extractions`；`GET /api/personal-graph/extractions/{extractionId}`；`GET /api/personal-graph/extractions?documentId=`；`POST /api/personal-graph/extractions/{extractionId}/publish`；`GET /api/personal-graph?documentId=` |
 | 评估 | `GET /api/evaluation/overview` |
 
-上表共 62 个当前映射端点。路径中 `{id}` 为路径参数，问号后的 `documentId`、`conversationId` 等为查询参数。
+上表共 64 个当前映射端点。路径中 `{id}` 为路径参数，问号后的 `documentId`、`conversationId` 等为查询参数。
+
+## 流式聊天
+
+两个 `/chat/stream` 接口与对应 `/chat` 接口共用请求字段、JWT、权限检查和持久化流程。旧 JSON 接口保留。前端通过带 Authorization 的 POST fetch 读取 `text/event-stream; charset=UTF-8`，每个事件以空行结束，`data` 是 JSON：
+
+| event | data | 含义 |
+| --- | --- | --- |
+| `status` | `{"message":"正在组织讲解…"}` | 已接收或正在执行的处理阶段 |
+| `delta` | `{"text":"一段正文"}` | 追加正文；换行由 JSON 转义 |
+| `done` | 原 JSON 接口的 `data` 对象 | 事务提交后的完整回答、引用、学习会话及操作等 |
+| `error` | `{"code":600,"message":"…"}` | 本轮失败；后续没有 done |
+
+普通教师问答与 Java RAG 在模型生成期间转发正文。循序学习的结构化备课、Python 教材 Agent 的结果需要完整校验，因此先发送状态，校验和保存完成后通过 done 返回答案，不提前公开原始 JSON、答案键或未核验引用。流式传输缩短可见正文的等待时间，不承诺模型首字延迟或总耗时。
+
+鉴权或参数校验失败发生在建立流之前，仍返回原 JSON 错误信封；建立流后的业务错误使用 error 事件。仅收到 EOF 或部分 delta 不等于成功。前端只在 done 时完成消息并添加引用、操作；RAG 断线沿用原 requestId/attempt 的查询与显式重试协议，不自动重发。普通教师沿用原事务回滚行为，未实现请求去重。客户端总接收时间上限为 120 秒。
+
+“停止接收”、切换会话或退出登录会中止浏览器读取，页面将保留的部分回答标记为未完成。服务端在后续写入失败时停止消费模型；校验型任务或已完成提交的任务仍可能在服务器完成，可重新打开会话检查。停止接收不保证撤销上游调用或已提交结果。响应携带 `X-Accel-Buffering: no` 和 `Cache-Control: no-cache, no-transform`；部署代理也应允许流式转发，避免缓冲整段答案。
 
 ## 关键请求
 
@@ -122,13 +140,13 @@
 
 此协议仅用于教材问答；不自动回退普通模型、不自动增加尝试次数。持久化与并发边界见 [Architecture](Architecture.md#一致性与故障边界)，迁移见 [Database](Database.md#已有库升级失败重试)。
 
-默认Java基线的引用数组是本次检索提供给模型的证据列表，不代表已经逐句核验模型回答。提示词要求模型在各结论旁使用该数组顺序对应的片段序号；接口不把这一要求当成自动核验结果。一般比较可组合已选教材中双方的描述片段；问号或分号分隔的最多4个问题分别检索，任一部分没有候选、超过4部分或必要片段超过检索上限时返回证据不足及空引用，不调用模型。可选Python分支的证据检查和调用次数另见下文。SSE和任意工具调用尚未实现；Python内部服务接口不直接向浏览器开放。
+默认Java基线的引用数组是本次检索提供给模型的证据列表，不代表已经逐句核验模型回答。提示词要求模型在各结论旁使用该数组顺序对应的片段序号；接口不把这一要求当成自动核验结果。一般比较可组合已选教材中双方的描述片段；问号或分号分隔的最多4个问题分别检索，任一部分没有候选、超过4部分或必要片段超过检索上限时返回证据不足及空引用，不调用模型。可选Python分支的证据检查和调用次数另见下文。SSE 已通过独立流式端点提供；任意工具调用尚未实现，Python 内部服务接口不直接向浏览器开放。
 
 教材问答没有 Java 学科参数或概念白名单。对象由受支持的问句结构确定，例如先问“什么是导数”，再问“它有什么用途”；同一接口也支持物理、经济学或用户教材中的自定义名称。对象明确后仍须在当前选定教材中检索到所问内容；切换教材不等于自动改写历史对象，应明确提出新主题。复杂句式与语义改写仍可能需要澄清或出现词法漏检。
 
 ## Python Agent 接入（可配置启用）
 
-启用 `PYTHON_AGENT_ENABLED=true` 后，新普通教材问题仍使用 `POST /api/ai/rag/chat` 及原响应格式，由Java桥接Python；前端无需增加接口。新Agent问题上限2000字符，Java保存首次执行方式、最近用户问题和教材范围，显式重试沿用；旧请求继续原Java路径。每次预占4次模型调用，同问题最多两次执行，第三次返回400；超时／非法输出等通常返回600，教材变化返回409。无证据和澄清仍是正常完成的空引用回答。
+启用 `PYTHON_AGENT_ENABLED=true` 后，新普通教材问题由 Java 桥接 Python；原 `POST /api/ai/rag/chat` 保留 JSON 响应，网页使用 `/api/ai/rag/chat/stream` 接收状态与完成结果。新Agent问题上限2000字符，Java保存首次执行方式、最近用户问题和教材范围，显式重试沿用；旧请求继续原Java路径。每次预占4次模型调用，同问题最多两次执行，第三次返回400；超时／非法输出等通常返回600，教材变化返回409。无证据和澄清仍是正常完成的空引用回答。
 
 Python在环回地址8091提供 `GET /health` 和 `POST /v1/runs`；前者无需认证，后者要求独立服务Bearer令牌。内部请求由Java构造，不能由浏览器直传用户ID或范围凭据。Python返回直接JSON，Java进行结构和证据复验后转换为原公开响应；不会把内部审计或凭据返回前端。Java拒绝接入 `demo` 模式，避免固定教材夹具用于用户问题。
 

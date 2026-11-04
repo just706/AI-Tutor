@@ -1,4 +1,5 @@
 import { request } from './http'
+import { requestStream, type StreamOptions } from './stream'
 import type {
   AgentEventLog,
   AgentSuggestion,
@@ -148,7 +149,9 @@ export function sendOrchestratorChat(conversationId: number, message: string) {
 }
 
 export function sendTutorAgentChat(conversationId: number, message: string, learningSessionId?: number,
-  flowAction?: import('../types/domain').LearningFlowAction, flowVersion?: number) {
+  flowAction?: import('../types/domain').LearningFlowAction, flowVersion?: number, stream?: StreamOptions) {
+  if (stream) return requestStream<TutorAgentChatResult>('/tutor-agent/chat/stream',
+    { conversationId, message, learningSessionId, flowAction, flowVersion }, stream)
   return request<TutorAgentChatResult>({
     url: '/tutor-agent/chat',
     method: 'POST',
@@ -338,7 +341,9 @@ export function deleteDocument(documentId: number) {
   })
 }
 
-export function sendRagChat(conversationId: number, question: string, documentIds?: number[], requestId?: string, attempt = 1) {
+export function sendRagChat(conversationId: number, question: string, documentIds?: number[], requestId?: string, attempt = 1, stream?: StreamOptions) {
+  if (stream) return requestStream<RagChatResult>('/ai/rag/chat/stream',
+    { conversationId, question, documentIds, requestId, attempt }, stream)
   return request<RagChatResult>({
     url: '/ai/rag/chat',
     method: 'POST',

@@ -1,6 +1,7 @@
 package com.aitutor.service.impl;
 
 import com.aitutor.ai.AiChatResult;
+import com.aitutor.ai.AiStreamConsumer;
 import com.aitutor.ai.AiMessage;
 import com.aitutor.ai.AiPromptBuilder;
 import com.aitutor.ai.DeepSeekClient;
@@ -132,13 +133,18 @@ public class RagServiceImpl implements RagService {
 
     @Override
     public RagChatVO chat(RagChatRequest request) {
+        return chatStream(request, null);
+    }
+
+    @Override
+    public RagChatVO chatStream(RagChatRequest request, AiStreamConsumer consumer) {
         Long userId = UserContext.getRequired().getId();
         String key = request.getRequestId() == null ? UUID.randomUUID().toString() : request.getRequestId();
         Start start = transactions.execute(tx -> claim(userId, key, request));
         if (start.cached() != null) return start.cached();
         ChatHistory turn = start.turn();
         try {
-            Outcome outcome = answer(userId, turn, start.context());
+            Outcome outcome = answer(userId, turn, start.context(), consumer);
             return transactions.execute(tx -> {
                 requireOwnedRagConversation(userId, turn.getConversationId());
                 ChatHistory current = requestMessage(userId, turn.getConversationId(), key, ROLE_USER);
@@ -263,8 +269,9 @@ public class RagServiceImpl implements RagService {
         return result;
     }
 
-    private Outcome answer(Long userId, ChatHistory turn, Context context) {
+    private Outcome answer(Long userId, ChatHistory turn, Context context, AiStreamConsumer consumer) {
         if (context.usesAgent()) {
+            if (consumer != null) consumer.status("正在检索教材并核验引用…");
             // 每个持久化尝试只分派一次；失败由原协议记录，不回退或自动重发。
             Map<String,Object> request=new LinkedHashMap<>();
             request.put("version","1"); request.put("request_id",turn.getRagRequestId()); request.put("attempt",turn.getRagAttempt());
@@ -279,12 +286,19 @@ public class RagServiceImpl implements RagService {
         if (context.clarification() != null) return new Outcome(new RagChatVO(conversationId, context.clarification(), List.of()), null);
         String resolvedQuestion = context.question();
         String contextNote = turn.getMessageContent().equals(resolvedQuestion) ? "" : "本次按“" + resolvedQuestion + "”理解你的追问。\n\n";
+        if (consumer != null) consumer.status("正在查找相关教材…");
         List<ScoredChunk> retrievedChunks = retrieveChunks(resolvedQuestion, documents);
         if (retrievedChunks.isEmpty()) return new Outcome(new RagChatVO(conversationId,
                 contextNote + "资料中没有找到足够依据，请补充相关资料或换个更具体的问题。", List.of()), null);
-        AiChatResult result = deepSeekClient.chat(List.of(
+        List<AiMessage> modelMessages = List.of(
                 new AiMessage(ROLE_SYSTEM, aiPromptBuilder.buildRagPrompt(resolvedQuestion, buildSourceContext(retrievedChunks))),
-                new AiMessage(ROLE_USER, resolvedQuestion)));
+                new AiMessage(ROLE_USER, resolvedQuestion));
+        if (consumer != null) {
+            consumer.status("正在根据教材生成回答…");
+            if (!contextNote.isEmpty()) consumer.accept(contextNote);
+        }
+        AiChatResult result = consumer == null ? deepSeekClient.chat(modelMessages)
+                : deepSeekClient.stream(modelMessages, consumer);
         return new Outcome(new RagChatVO(conversationId, contextNote + result.getContent(), toSources(retrievedChunks)), result);
     }
 

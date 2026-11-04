@@ -31,7 +31,7 @@ async function main() {
     page.setDefaultTimeout(20000)
     page.on('pageerror', error => pageErrors.push(error.message))
     page.on('request', request => {
-      if (request.method() === 'POST' && new URL(request.url()).pathname === '/api/ai/rag/chat') submitted.push(request.postDataJSON())
+      if (request.method() === 'POST' && new URL(request.url()).pathname === '/api/ai/rag/chat/stream') submitted.push(request.postDataJSON())
     })
     await page.goto(`${origin}/login`)
     await page.getByRole('textbox').first().fill(fixture.flowBrowser.username)
@@ -139,14 +139,14 @@ async function main() {
     const lostId = await create('阶段四响应丢失')
     await open(lostId)
     const lostStart = submitted.length
-    await page.route('**/api/ai/rag/chat', async route => {
+    await page.route('**/api/ai/rag/chat/stream', async route => {
       const response = await route.fetch()
-      assert.equal((await response.json()).code, 200)
+      assert((await response.text()).includes('event: done'))
       await route.abort('failed')
     })
     await send('什么是导数？')
     await waitCompleted()
-    await page.unroute('**/api/ai/rag/chat')
+    await page.unroute('**/api/ai/rag/chat/stream')
     saved = await history(lostId)
     assert.equal(saved.length, 2)
     assert.equal(saved[0].ragAttempt, 1)
@@ -156,14 +156,14 @@ async function main() {
     const unsentId = await create('阶段四请求未送达')
     await open(unsentId)
     const unsentStart = submitted.length
-    await page.route('**/api/ai/rag/chat', route => route.abort('failed'))
+    await page.route('**/api/ai/rag/chat/stream', route => route.abort('failed'))
     await page.route(`**/api/conversations/${unsentId}/messages`, route => route.abort('failed'))
     await send('什么是导数？')
     await page.getByRole('button', { name: '检查回答', exact: true }).waitFor()
     const unsent = submitted.at(-1)
     assert.equal((await history(unsentId)).length, 0)
     await screenshot('uncertain-request.png')
-    await page.unroute('**/api/ai/rag/chat')
+    await page.unroute('**/api/ai/rag/chat/stream')
     await page.unroute(`**/api/conversations/${unsentId}/messages`)
     await page.getByRole('button', { name: '检查回答', exact: true }).click()
     await waitCompleted()
@@ -179,9 +179,9 @@ async function main() {
     let markReady
     const ready = new Promise(resolve => { markReady = resolve })
     const release = new Promise(resolve => { releaseResponse = resolve })
-    await page.route('**/api/ai/rag/chat', async route => {
+    await page.route('**/api/ai/rag/chat/stream', async route => {
       const response = await route.fetch()
-      assert.equal((await response.json()).code, 200)
+      assert((await response.text()).includes('event: done'))
       markReady()
       await release
       await route.fulfill({ response })
@@ -197,7 +197,7 @@ async function main() {
     await page.waitForFunction(() => !document.querySelector('.chat-main button.is-loading'))
     assert(!(await page.locator('.chat-main').innerText()).includes('导数有什么用途？'))
     assert.equal((await history(physicsConversationId)).length, 0)
-    await page.unroute('**/api/ai/rag/chat')
+    await page.unroute('**/api/ai/rag/chat/stream')
     checks.push('Late math reply cannot appear in a different selected conversation')
     await open(lateId)
     await page.locator('.rag-history .message.assistant').waitFor()

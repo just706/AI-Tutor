@@ -61,18 +61,28 @@
 
 以下命令以项目位于 `D:\AI-Tutor` 为例；项目放在其他位置时，替换对应路径。只复制代码块中的命令，不要复制终端里的 `PS D:\AI-Tutor>` 或 `>>` 提示符。
 
-先在一个 PowerShell 窗口启动后端：
+### 完整启动：Python Agent + Java 后端 + 前端
+
+教材问答使用 Python Agent 时，还需 Python 3.11+，并按 [Agent 依赖安装说明](agent-service/README.md#运行方式) 安装依赖。如果已有 Java 后端或 Agent 服务运行，先在原窗口按 `Ctrl+C` 停止，再按以下步骤启动。
+
+**终端 1：同时启动 Python Agent 和 Java 后端。**
 
 ```powershell
 cd D:\AI-Tutor\backend
-.\run.cmd
+.\run-with-agent.cmd
 ```
 
-`cd` 用于切换目录，执行后提示符应显示 `PS D:\AI-Tutor\backend>`。`run.cmd` 会先构建，再启动后端；日志出现 `Started AiTutorApplication` 后，保持这个窗口打开。后端默认使用 `8080` 端口。
+这个命令会在后台启动 Python `agent-service`（`127.0.0.1:8091`），再调用 `run.cmd` 构建并启动 Java 后端（`localhost:8080`）。**不需要另开终端启动 Agent，也不要再同时运行一次 `run.cmd`。** 日志出现 `Started AiTutorApplication` 后，保持这个窗口打开。
 
-要让教材问答使用Python Agent，先停止上述后端，再在同目录运行 `.\run-with-agent.cmd`。需要Python3.11+及[服务依赖](agent-service/README.md)，启动器复用后端模型配置并同时启动Python与Java；前端命令不变。启动本身不生成回答，之后每次Agent尝试最多调用模型4次。
+若 Python 依赖安装在本项目虚拟环境，用以下命令替代上面的启动命令：
 
-再打开另一个 PowerShell 窗口启动前端：
+```powershell
+.\run-with-agent.cmd -Python D:\AI-Tutor\agent-service\.venv\Scripts\python.exe
+```
+
+启动器读取 `backend/.env` 并复用后端模型配置。启动本身不生成回答，之后每次 Agent 尝试最多调用模型 4 次。Agent 只接管普通教材问答；在资料库选择教材后进入主聊天提问即可使用。
+
+**终端 2：启动前端。**
 
 ```powershell
 cd D:\AI-Tutor\frontend
@@ -80,11 +90,24 @@ npm.cmd install
 npm.cmd run dev
 ```
 
-依赖已经安装且没有变化时，可以跳过 `npm.cmd install`。前端默认地址是 `http://localhost:5173`；以终端实际显示的 `Local` 地址为准。`/api` 请求代理到 `http://localhost:8080`。保持两个窗口运行，在浏览器打开前端地址即可使用；需要停止时，在对应窗口按 `Ctrl+C`。
+依赖已经安装且没有变化时，可以跳过 `npm.cmd install`。前端默认地址是 `http://localhost:5173`；以终端实际显示的 `Local` 地址为准。`/api` 请求代理到 `http://localhost:8080`。保持两个窗口运行，在浏览器打开前端地址即可使用。
+
+停止时，在两个窗口分别按 `Ctrl+C`；联合启动器退出时会清理它创建的 Python Agent 进程。切换启动方式前先停止原服务，启动器遇到端口占用会报错。
+
+### 仅启动 Java 后端
+
+不使用 Python Agent 时，终端 1 改为以下命令；终端 2 的前端启动步骤相同：
+
+```powershell
+cd D:\AI-Tutor\backend
+.\run.cmd
+```
+
+`run.cmd` 会先构建，再启动 Java 后端，不会启动 Python 服务；默认配置下教材问答使用 Java 实现。如果此前手动设置了 `PYTHON_AGENT_ENABLED=true`，需将其恢复为 `false`。两种后端启动方式选择一种即可。
 
 ### 找不到启动命令时
 
-- 如果提示符仍是 `PS D:\AI-Tutor>`，先执行 `cd D:\AI-Tutor\backend`，再执行 `.\run.cmd`；项目根目录没有 `run.cmd`。
+- 如果提示符仍是 `PS D:\AI-Tutor>`，先执行 `cd D:\AI-Tutor\backend`，再执行 `.\run-with-agent.cmd`（包含 Agent）或 `.\run.cmd`（仅 Java）；项目根目录没有这两个启动脚本。
 - 单独输入 `D:\AI-Tutor\backend` 不会切换目录，路径前必须加 `cd`。
 - `copilot D:\AI-Tutor\backend` 会调用 Copilot 命令，不能切换目录或启动本项目；启动 AI Tutor 不需要安装 Copilot CLI。
 

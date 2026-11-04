@@ -6,14 +6,30 @@
 
 ## 在现有网页启用
 
-已有可运行的 Java／Vue 环境、Python 3.11+ 和以下依赖时，停止原后端，然后运行：
+已有可运行的 Java／Vue 环境、Python 3.11+ 和[服务依赖](#运行方式)时，先在原窗口按 `Ctrl+C` 停止已运行的 Java 后端或 Agent，再打开两个 PowerShell 窗口。完整环境准备见 [项目启动说明](../README.md#启动windows-powershell)。
+
+**终端 1：同时启动 Python Agent 和 Java 后端。**
 
 ```powershell
 cd D:\AI-Tutor\backend
 .\run-with-agent.cmd
 ```
 
-若依赖安装在本项目虚拟环境，使用 `.\run-with-agent.cmd -Python D:\AI-Tutor\agent-service\.venv\Scripts\python.exe`。前端仍按项目原方式启动，在资料库选教材后进入主聊天提问。此路径只接管普通教材问答，不接管普通教师聊天或“依据教材学习”的备课流程。
+此命令自动启动 Python `agent-service`（`127.0.0.1:8091`），再构建并启动 Java 后端（`localhost:8080`）。无需第三个终端单独启动 Agent，也不要同时另行运行 `run.cmd`。若依赖安装在本项目虚拟环境，使用以下命令替代：
+
+```powershell
+.\run-with-agent.cmd -Python D:\AI-Tutor\agent-service\.venv\Scripts\python.exe
+```
+
+**终端 2：启动前端。**
+
+```powershell
+cd D:\AI-Tutor\frontend
+npm.cmd install
+npm.cmd run dev
+```
+
+依赖已安装且没有变化时，可跳过 `npm.cmd install`。保持两个窗口运行，浏览器打开 `http://localhost:5173`（以终端显示的 `Local` 地址为准）。在资料库选教材后进入主聊天提问。此路径只接管普通教材问答，不接管普通教师聊天或“依据教材学习”的备课流程。停止时，在两个窗口分别按 `Ctrl+C`；联合启动器会清理它创建的 Python 进程。
 
 [启动器](../backend/run-with-agent.ps1) 读取 `backend/.env`，进程环境优先；复用 `DEEPSEEK_*` 配置，显式 `AGENT_MODEL_*` 优先。它生成或复用两端共享的服务令牌，在环回地址8091启动单worker Python服务，再调用原 `run.cmd` 启动Java。端口占用时拒绝覆盖正在运行的服务。停止启动器会清理它创建的Python进程并恢复环境；日志保存在 `backend/target/agent-run-*/`。启动本身不发生成请求，用户提问后每次最多4次模型调用。
 
@@ -39,7 +55,7 @@ python -m venv .venv
 
 可选场景：`answer`（回答）、`rewrite`（改写重检）、`read`（补读）、`refuse`（证据不足）、`clarify`（澄清）。这些场景调用真实状态机，但模型决策和教材均为固定夹具；不连接外部模型，不能用于评价语义能力。
 
-启动独立 HTTP 服务：
+启动独立 HTTP 演示服务（`demo` 模式；网页接入使用上面的联合启动命令）：
 
 ```powershell
 $env:AGENT_MODE = 'demo'

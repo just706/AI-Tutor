@@ -33,12 +33,108 @@ function workspace() {
   }
   const source = fs.readFileSync(path.join(__dirname, '../src/stores/workspace.ts'), 'utf8')
   const code = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } }).outputText
-  const context = { exports: {}, require: name => name === '../api' ? api : require(name) }
+  const context = { exports: {}, AbortController, require: name => name === '../api' ? api : require(name) }
   context.crypto = require('node:crypto').webcrypto
   vm.runInNewContext(code, context)
   setActivePinia(createPinia())
   return { store: context.exports.useWorkspaceStore(), api, calls, conversations }
 }
+
+test('ordinary chat displays each delta before completion and adds metadata only at done', async () => {
+  const { store, api } = workspace()
+  await store.loadConversations(2)
+  let finish, options
+  api.sendTutorAgentChat = (...args) => {
+    options = args[5]
+    return new Promise(resolve => { finish = resolve })
+  }
+  const pending = store.sendMessage('解释导数')
+  assert.equal(store.messages[0].messageContent, '解释导数')
+  options.onStatus('正在组织讲解…')
+  options.onDelta('导数表示')
+  assert.equal(store.messages[1].messageContent, '导数表示')
+  assert.equal(store.messages[1].streamState, 'streaming')
+  assert.equal(store.sending, true)
+  options.onDelta('变化率。')
+  finish({ answer: '导数表示变化率。', actions: [{ title: '下一步' }], learningSession: { id: 9 } })
+  await pending
+  assert.equal(store.messages.length, 2)
+  assert.equal(store.messages[1].streamState, undefined)
+  assert.equal(store.messages[1].actions[0].title, '下一步')
+  assert.equal(store.activeLearningSession.id, 9)
+})
+
+test('RAG streaming retains its request key and final citations without duplicate answers', async () => {
+  const { store, api } = workspace()
+  await store.loadConversations(1)
+  let finish, options, key
+  api.sendRagChat = (...args) => {
+    key = args[3]; options = args[5]
+    return new Promise(resolve => { finish = resolve })
+  }
+  const pending = store.sendMessage('ArrayList')
+  options.onDelta('索引访问')
+  assert.equal(store.messages[1].messageContent, '索引访问')
+  assert.equal(store.messages[0].ragRequestId, key)
+  assert.equal(store.messages[0].ragStatus, 'processing')
+  finish({ answer: '索引访问快。[1]', sources: [{ documentId: 21 }], attempt: 1 })
+  await pending
+  assert.equal(store.messages.length, 2)
+  assert.equal(store.messages[0].ragStatus, 'completed')
+  assert.equal(store.messages[1].sources[0].documentId, 21)
+  assert.equal(store.messages[1].ragRequestId, key)
+})
+
+test('switching away and back cannot attach late fragments to reloaded history', async () => {
+  const { store, api } = workspace()
+  await store.loadConversations(2)
+  let finish, options
+  api.sendTutorAgentChat = (...args) => {
+    options = args[5]
+    return new Promise(resolve => { finish = resolve })
+  }
+  const pending = store.sendMessage('解释导数')
+  options.onDelta('旧片段')
+  await store.selectConversation(1)
+  await store.selectConversation(2)
+  options.onDelta('更晚的片段')
+  assert.equal(options.signal.aborted, true)
+  finish({ answer: '迟到的完整回答', actions: [] })
+  await pending
+  assert.equal(store.messages.length, 0)
+})
+
+test('stop receiving marks partial text incomplete without resending the question', async () => {
+  const { store, api } = workspace()
+  await store.loadConversations(2)
+  let requests = 0
+  api.sendTutorAgentChat = (...args) => {
+    requests++
+    const options = args[5]
+    options.onDelta('部分内容')
+    return new Promise((resolve, reject) => options.signal.addEventListener('abort', () => reject(new Error('aborted'))))
+  }
+  const pending = store.sendMessage('解释导数')
+  store.stopReceiving()
+  await pending
+  assert.equal(requests, 1)
+  assert.equal(store.messages[1].messageContent, '部分内容')
+  assert.equal(store.messages[1].streamState, 'interrupted')
+  assert.equal(store.sending, false)
+})
+
+test('switching conversation cancels a RAG stream without reporting an error in the new conversation', async () => {
+  const { store, api } = workspace()
+  await store.loadConversations(1)
+  api.sendRagChat = (...args) => new Promise((resolve, reject) => {
+    args[5].signal.addEventListener('abort', () => reject(new Error('aborted')))
+  })
+  const pending = store.sendMessage('ArrayList')
+  await store.selectConversation(2)
+  await pending
+  assert.equal(store.currentConversationId, 2)
+  assert.equal(store.messages.length, 0)
+})
 
 test('textbook guided start uses the tutor endpoint and retains lesson citations', async () => {
   const {store, api, calls}=workspace()
@@ -47,7 +143,7 @@ test('textbook guided start uses the tutor endpoint and retains lesson citations
   let sent
   api.sendTutorAgentChat=async(...args)=>{sent=args;return {answer:'诊断题',sources,learningSession:{id:9,flow:{version:1,stage:'DIAGNOSING',textbookBased:true}}}}
   await store.sendMessage('导数','start')
-  assert.deepEqual(sent,[1,'导数',undefined,'start',undefined])
+  assert.deepEqual(sent.slice(0,5),[1,'导数',undefined,'start',undefined])
   assert.equal(calls.length,0)
   assert.equal(store.messages.at(-1).sources[0].snippet,'导数定义')
   assert.equal(store.activeLearningSession.flow.stage,'DIAGNOSING')
@@ -61,7 +157,7 @@ test('textbook guided progress restores and sends answers with its version', asy
   let sent
   api.sendTutorAgentChat=async(...args)=>{sent=args;return {answer:'练习',learningSession:{id:9,flow:{version:5,stage:'PRACTICE',textbookBased:true}}}}
   await store.sendMessage('B')
-  assert.deepEqual(sent,[1,'B',9,undefined,4])
+  assert.deepEqual(sent.slice(0,5),[1,'B',9,undefined,4])
   assert.equal(store.activeLearningSession.flow.stage,'PRACTICE')
 })
 
@@ -113,7 +209,7 @@ test('guided answers use restored server version and save the returned step', as
   let sent
   api.sendTutorAgentChat=async(...args)=>{sent=args;return {answer:'进入练习',learningSession:{id:8,flow:{version:5,stage:'PRACTICE'}}}}
   await store.sendMessage('B','answer')
-  assert.deepEqual(sent,[2,'B',8,'answer',4])
+  assert.deepEqual(sent.slice(0,5),[2,'B',8,'answer',4])
   assert.equal(store.activeLearningSession.flow.stage,'PRACTICE')
   assert.equal(store.messages.length,2)
 })

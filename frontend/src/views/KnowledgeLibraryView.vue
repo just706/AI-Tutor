@@ -7,6 +7,7 @@
           <h2>资料问答</h2>
         </div>
         <div class="library-qa-actions">
+          <el-button v-if="workspaceStore.sending" @click="workspaceStore.stopReceiving()">停止接收</el-button>
           <el-button type="primary" :loading="ragSending" @click="createRagConversation">新建资料会话</el-button>
           <el-button v-if="workspaceStore.currentConversation?.mode === 'rag'" @click="openMainChat">在主聊天继续</el-button>
         </div>
@@ -45,11 +46,12 @@
         >
           <div class="message-meta">{{ message.role === 'user' ? '你' : 'AI Tutor' }}</div>
           <div
-            v-if="message.role === 'assistant'"
+            v-if="message.role === 'assistant' && message.messageContent"
             class="message-bubble markdown-body"
             v-html="renderMarkdown(message.messageContent)"
           />
           <div v-else class="message-bubble">{{ message.messageContent }}</div>
+          <MessageStreamStatus :message="message" />
           <RagSources :sources="message.sources" />
           <RagRetry :message="message" />
         </article>
@@ -234,6 +236,7 @@ import type {
   PersonalGraphExtraction
 } from '../types/domain'
 import { renderMarkdown } from '../utils/markdown'
+import MessageStreamStatus from '../components/MessageStreamStatus.vue'
 import RagSources from '../components/RagSources.vue'
 import RagRetry from '../components/RagRetry.vue'
 

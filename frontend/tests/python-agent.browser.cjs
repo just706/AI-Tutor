@@ -27,7 +27,7 @@ async function main() {
     page.setDefaultTimeout(20000)
     page.on('pageerror', error => errors.push(error.message))
     page.on('request', request => {
-      if (request.method() === 'POST' && new URL(request.url()).pathname === '/api/ai/rag/chat') submitted.push(request.postDataJSON())
+      if (request.method() === 'POST' && new URL(request.url()).pathname === '/api/ai/rag/chat/stream') submitted.push(request.postDataJSON())
     })
     await page.goto(origin + '/login')
     await page.getByRole('textbox').first().fill(fixture.username)

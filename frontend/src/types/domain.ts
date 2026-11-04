@@ -41,6 +41,9 @@ export interface ConversationCreateResult {
 }
 
 export interface ChatMessage {
+  clientId?: string
+  streamState?: 'streaming' | 'interrupted'
+  streamStatus?: string
   ragRequestId?: string
   ragStatus?: 'processing' | 'failed' | 'completed' | 'interrupted' | 'uncertain'
   ragAttempt?: number

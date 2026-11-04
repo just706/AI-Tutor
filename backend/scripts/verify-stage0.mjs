@@ -359,8 +359,18 @@ const modelServer = createServer(async (request, response) => {
       assert(prompt.includes('ArrayList'), '教材证据没有进入模型请求。');
       content = '经常按下标读取元素，应该选 ArrayList。它基于动态数组，随机访问较快。参考来源：片段1。';
     }
-    response.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
-    response.end(JSON.stringify({ choices: [{ message: { content } }], usage: { prompt_tokens: 20, completion_tokens: 10 } }));
+    if (payload.stream) {
+      response.writeHead(200, { 'Content-Type': 'text/event-stream; charset=utf-8' });
+      const event = data => response.write('data: ' + JSON.stringify(data) + '\n\n');
+      for (let offset = 0; offset < content.length; offset += 12) {
+        event({ choices: [{ delta: { content: content.slice(offset, offset + 12) }, finish_reason: null }] });
+      }
+      event({ choices: [{ delta: {}, finish_reason: 'stop' }], usage: { prompt_tokens: 20, completion_tokens: 10 } });
+      response.end('data: [DONE]\n\n');
+    } else {
+      response.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
+      response.end(JSON.stringify({ choices: [{ message: { content } }], usage: { prompt_tokens: 20, completion_tokens: 10 } }));
+    }
   } catch (error) {
     modelErrors.push({caseId:activeFlowCase?.id ?? activeTextbookFlowCase?.id, type:error.name, message:error.message,
       providerError:error.diagnostic});

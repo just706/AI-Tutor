@@ -676,6 +676,43 @@ class RagServiceImplTest {
         return request;
     }
 
+    @Test void streamingPersistsOneCompleteAnswerWithCitationsAndReplaysWithoutCallingModel() {
+        prepareDocuments();
+        when(chunkMapper.selectList(any())).thenReturn(List.of(chunk(1, INDEX_ACCESS)));
+        when(client.stream(anyList(), any())).thenAnswer(invocation -> {
+            var consumer = (com.aitutor.ai.AiStreamConsumer) invocation.getArgument(1);
+            consumer.accept("ArrayList");
+            assertEquals(1, stored.size(), "生成期间只持久化问题");
+            consumer.accept(" 索引访问快。[1]");
+            return new AiChatResult("ArrayList 索引访问快。[1]", 7, 9);
+        });
+        var question = request("ArrayList");
+        question.setRequestId("12d1d73b-5e5d-4d0f-a05d-854f651817c8");
+        var fragments = new java.util.ArrayList<String>();
+        var result = service.chatStream(question, fragments::add);
+        assertEquals(result.getAnswer(), String.join("", fragments));
+        assertEquals(1, result.getSources().size());
+        assertEquals("completed", stored.get(question.getRequestId() + "user").getRagStatus());
+        assertEquals(result.getAnswer(), service.chatStream(question, ignored -> {}).getAnswer());
+        assertEquals(2, stored.size());
+        verify(client, times(1)).stream(anyList(), any());
+        verify(client, never()).chat(anyList());
+    }
+
+    @Test void failedStreamLeavesRetryableQuestionWithoutAnAssistantRecord() {
+        prepareDocuments();
+        when(chunkMapper.selectList(any())).thenReturn(List.of(chunk(1, INDEX_ACCESS)));
+        when(client.stream(anyList(), any())).thenAnswer(invocation -> {
+            ((com.aitutor.ai.AiStreamConsumer) invocation.getArgument(1)).accept("部分内容");
+            throw new com.aitutor.exception.AiServiceException("连接中断");
+        });
+        var question = request("ArrayList");
+        question.setRequestId("12d1d73b-5e5d-4d0f-a05d-854f651817c8");
+        assertThrows(BusinessException.class, () -> service.chatStream(question, ignored -> {}));
+        assertEquals(1, stored.size());
+        assertEquals("failed", stored.get(question.getRequestId() + "user").getRagStatus());
+    }
+
     private DocumentChunk chunk(int index, String text) {
         DocumentChunk chunk = new DocumentChunk();
         chunk.setId(100L + index);

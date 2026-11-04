@@ -2,6 +2,7 @@ package com.aitutor.service.impl;
 
 import com.aitutor.ai.AiChatResult;
 import com.aitutor.ai.AiMessage;
+import com.aitutor.ai.AiStreamConsumer;
 import com.aitutor.ai.AiPromptBuilder;
 import com.aitutor.ai.TutorTurnContext;
 import com.aitutor.ai.DeepSeekClient;
@@ -73,6 +74,11 @@ public class AiChatServiceImpl implements AiChatService {
 
     @Override
     public AiChatVO chat(AiChatRequest request, TutorTurnContext context) {
+        return chatStream(request, context, null);
+    }
+
+    @Override
+    public AiChatVO chatStream(AiChatRequest request, TutorTurnContext context, AiStreamConsumer consumer) {
         Long userId = UserContext.getRequired().getId();
         Conversation conversation = requireOwnedConversation(userId, request.getConversationId());
         String userMessage = request.getMessage().trim();
@@ -85,7 +91,7 @@ public class AiChatServiceImpl implements AiChatService {
 
         long requestStartedAt = System.nanoTime();
         try {
-            AiChatResult result = deepSeekClient.chat(messages);
+            AiChatResult result = consumer == null ? deepSeekClient.chat(messages) : deepSeekClient.stream(messages, consumer);
             saveMessage(userId, conversation.getId(), ROLE_ASSISTANT, result.getContent());
             touchConversation(conversation.getId());
             saveAiCallLog(userId, result.getPromptTokens(), result.getCompletionTokens(), "success", null,

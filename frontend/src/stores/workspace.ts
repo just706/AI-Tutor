@@ -13,6 +13,7 @@ import {
   sendRagChat,
   updateConversationDocuments
 } from '../api'
+import type { StreamOptions } from '../api/stream'
 import type { ChatMessage, Conversation, LearningSession, StudentProfile, TutorAction } from '../types/domain'
 
 export const useWorkspaceStore = defineStore('workspace', () => {
@@ -34,6 +35,7 @@ export const useWorkspaceStore = defineStore('workspace', () => {
   const savingDocuments = ref(false)
   let selectionVersion = 0
   let lifecycleVersion = 0
+  let streamController: AbortController | null = null
 
   const currentConversation = computed(() =>
     conversations.value.find((item) => item.id === currentConversationId.value) || null
@@ -83,6 +85,7 @@ export const useWorkspaceStore = defineStore('workspace', () => {
   }
 
   async function selectConversation(conversationId: number) {
+    streamController?.abort()
     const version = ++selectionVersion
     currentConversationId.value = conversationId
     draftConversation.value = false
@@ -125,11 +128,15 @@ export const useWorkspaceStore = defineStore('workspace', () => {
         await performRagRequest(conversationId, message, lifecycle)
       } else {
         const flow = activeLearningSession.value?.flow
+        appendMessage('user', content)
+        const stream = beginStream(conversationId, lifecycle)
         let result
         try {
           result = await sendTutorAgentChat(conversationId, content, activeLearningSession.value?.id,
-            flowAction, flow?.version)
+            flowAction, flow?.version, stream.options)
         } catch (error) {
+          stream.fail()
+          if (stream.options.signal?.aborted) return
           // 网络结果不明或版本冲突时读取已提交记录，不自动重发备课请求。
           if ((flow || flowAction) && isCurrent(conversationId, lifecycle)) {
             try {
@@ -139,19 +146,60 @@ export const useWorkspaceStore = defineStore('workspace', () => {
           }
           throw error
         }
-        if (currentConversationId.value === conversationId && lifecycle === lifecycleVersion) {
-          appendMessage('user', content)
+        const target = stream.target()
+        if (target) {
           activeLearningSession.value = result.learningSession || null
-          appendMessage('assistant', result.answer, result.actions, result.intent, result.memoryUpdates, result.sources)
+          Object.assign(target, { messageContent: result.answer, sources: result.sources || [],
+            actions: result.actions || [], intent: result.intent, memoryUpdates: result.memoryUpdates || [],
+            streamState: undefined, streamStatus: undefined })
         }
       }
       if (lifecycle !== lifecycleVersion) return
       await loadConversations()
     } finally {
+      streamController = null
       sending.value = false
     }
   }
 
+
+  function beginStream(conversationId: number, lifecycle: number, ragRequestId?: string) {
+    const selection = selectionVersion
+    const clientId = crypto.randomUUID()
+    const controller = new AbortController()
+    streamController = controller
+    messages.value.push({ role: 'assistant', messageContent: '', createTime: new Date().toISOString(),
+      clientId, ragRequestId, streamState: 'streaming', streamStatus: '正在连接…' })
+    // 切换会话、退出登录或刷新历史后，旧分片不能写入新的消息列表。
+    const target = () => isCurrent(conversationId, lifecycle) && selection === selectionVersion
+      ? messages.value.find(item => item.clientId === clientId) : undefined
+    const options: StreamOptions = {
+      signal: controller.signal,
+      onDelta(text) {
+        const message = target()
+        if (message) { message.messageContent += text; message.streamStatus = '正在回答…' }
+      },
+      onStatus(status) {
+        const message = target()
+        if (message) message.streamStatus = status
+      }
+    }
+    return { options, target, fail() {
+      const message = target()
+      if (message) {
+        if (ragRequestId && !message.messageContent) {
+          messages.value = messages.value.filter(item => item.clientId !== clientId)
+          return
+        }
+        message.streamState = 'interrupted'
+        message.streamStatus = controller.signal.aborted
+          ? '已停止接收，重新打开会话可检查最终结果。'
+          : '回答未完成，请重新打开会话检查结果。'
+      }
+    } }
+  }
+
+  function stopReceiving() { streamController?.abort() }
 
   function isCurrent(conversationId: number, lifecycle: number) {
     return currentConversationId.value === conversationId && lifecycle === lifecycleVersion
@@ -166,9 +214,11 @@ export const useWorkspaceStore = defineStore('workspace', () => {
 
   async function performRagRequest(conversationId: number, message: ChatMessage, lifecycle: number) {
     const key = message.ragRequestId!
+    messages.value = messages.value.filter(item => !(item.role === 'assistant' && item.ragRequestId === key))
+    const stream = beginStream(conversationId, lifecycle, key)
     try {
-      const result = await sendRagChat(conversationId, message.messageContent, message.ragDocumentIds, key, message.ragAttempt)
-      if (!isCurrent(conversationId, lifecycle)) return
+      const result = await sendRagChat(conversationId, message.messageContent, message.ragDocumentIds, key, message.ragAttempt, stream.options)
+      if (!stream.target()) return
       const index = messages.value.findIndex(item => item.role === 'user' && item.ragRequestId === key)
       if (index < 0) return
       messages.value[index] = { ...messages.value[index], ragStatus: 'completed', ragAttempt: result.attempt || message.ragAttempt }
@@ -177,14 +227,17 @@ export const useWorkspaceStore = defineStore('workspace', () => {
         createTime: new Date().toISOString(), sources: result.sources || [], ragRequestId: key })
       activeLearningSession.value = null
     } catch (error) {
+      stream.fail()
       if (isCurrent(conversationId, lifecycle)) {
         const question = messages.value.find(item => item.role === 'user' && item.ragRequestId === key)
         if (question) question.ragStatus = 'uncertain'
+        if (stream.options.signal?.aborted) return
         try {
           const saved = await restoreRagRequest(conversationId, key, lifecycle)
           if (saved?.ragStatus === 'completed') return
         } catch { /* 网络中断时保留原请求标识，下次先检查服务端状态。 */ }
       }
+      if (stream.options.signal?.aborted) return
       throw error
     }
   }
@@ -211,6 +264,7 @@ export const useWorkspaceStore = defineStore('workspace', () => {
       await performRagRequest(conversationId, retry, lifecycle)
       if (lifecycle === lifecycleVersion) await loadConversations()
     } finally {
+      streamController = null
       sending.value = false
     }
   }
@@ -267,6 +321,7 @@ export const useWorkspaceStore = defineStore('workspace', () => {
   }
 
   function startDraftConversation() {
+    streamController?.abort()
     selectionVersion++
     currentConversationId.value = null
     messages.value = []
@@ -290,6 +345,7 @@ export const useWorkspaceStore = defineStore('workspace', () => {
   }
 
   function reset() {
+    streamController?.abort()
     lifecycleVersion++
     selectionVersion++
     profile.value = {
@@ -326,6 +382,7 @@ export const useWorkspaceStore = defineStore('workspace', () => {
     selectConversation,
     sendMessage,
     retryRagMessage,
+    stopReceiving,
     setConversationDocuments,
     completeActiveLearningSession,
     appendMessage,

@@ -4,7 +4,7 @@
 
 ```mermaid
 flowchart LR
-  Browser[Vue 3 前端] -->|Axios /api| Java[Spring Boot Java]
+  Browser[Vue 3 前端] -->|Axios 与 fetch /api| Java[Spring Boot Java]
   Java --> MySQL[(MySQL)]
   Java --> DeepSeek[DeepSeek HTTP API]
   Java --> Files[本地文档存储]
@@ -14,7 +14,9 @@ flowchart LR
 
 ## 认证与边界
 
-注册和登录为公开接口，其余业务接口由 JWT 拦截器和用户上下文保护，管理员能力在服务层再次校验。响应统一为 `{code,message,data}`，业务异常通常由统一处理器写入业务 `code`，不要仅凭 HTTP 状态判断成功。
+注册和登录为公开接口，其余业务接口由 JWT 拦截器和用户上下文保护，管理员能力在服务层再次校验。普通接口响应为 `{code,message,data}`，业务异常通常由统一处理器写入业务 `code`，不要仅凭 HTTP 状态判断成功。两个聊天 `/stream` 接口使用 SSE 的 status、delta、done、error 事件，done 才代表本轮保存完成。
+
+聊天页与资料库使用 POST fetch 流式读取。Java 在原 Servlet 请求线程执行并逐事件刷新响应，沿用 JWT ThreadLocal 和现有服务事务，不另外维护提示、历史或写入链路。普通教师与 Java RAG 调用模型的 SSE 输出；模型必须明确正常结束，才保存完整回答和 token 用量。循序学习与 Python Agent 先提示处理状态，完整校验后返回最终内容。此实现仍占用一个请求线程，不增加异步任务队列；如部署代理启用了响应缓冲，需要为流式端点关闭缓冲。
 
 ## 普通教师请求
 
@@ -92,7 +94,7 @@ flowchart LR
 - 个人图谱提取使用 `@Async` 线程池，按批次生成节点和关系；上传后可自动创建提取任务，客户端轮询状态，发布是显式操作。
 - 学习计划和 Agent 建议主要由规则与已有学习数据生成；它们没有独立的计划表或自动执行器。
 
-资料库与主聊天共用 Pinia 的发送流程：普通问答的 `rag` 会话调用 `/api/ai/rag/chat`，普通会话以及显式开启或继续循序学习的教材会话调用教师接口。所有会话均恢复活动学习进度；资料库遇到活动流程时引导回主聊天继续。教材选择保存到 `conversation.document_ids`，通过会话接口恢复；地址中的 `conversationId` 保留刷新前选中的会话。RAG 回答和有序引用快照一起写入 `chat_history.rag_sources`，历史消息接口通过 `RagCitationService` 批量重查教材权限及处理状态，再返回可读原文或失效占位。两个页面共用引用组件，刷新后可恢复文件名、教材位置和回答时的完整片段。
+资料库与主聊天共用 Pinia 的发送流程：普通问答的 `rag` 会话调用 `/api/ai/rag/chat/stream`，普通会话以及显式开启或继续循序学习的教材会话调用 `/api/tutor-agent/chat/stream`。所有会话均恢复活动学习进度；资料库遇到活动流程时引导回主聊天继续。教材选择保存到 `conversation.document_ids`，通过会话接口恢复；地址中的 `conversationId` 保留刷新前选中的会话。RAG 回答和有序引用快照一起写入 `chat_history.rag_sources`，历史消息接口通过 `RagCitationService` 批量重查教材权限及处理状态，再返回可读原文或失效占位。两个页面共用引用组件，刷新后可恢复文件名、教材位置和回答时的完整片段。
 
 RAG 在教材权限校验后、检索前调用 `RagFollowUpResolver`。检测到受支持的指代时，读取当前用户当前会话最近 10 条消息，只用其中的用户问题按时间重建明确对象；歧义时直接保存并返回澄清，否则用补全对象的问题检索并调用模型。`RagQuestionParser` 按有限问句结构提取对象和所问内容，供追问解析及检索共用，不维护 Java 或其他学科的概念名单。原用户问题不被改写，助手回答附带本次理解说明。历史内容不作为证据，也不整体拼入提示词；这一规则处理不增加模型调用、新服务或数据库字段。检索对明确的名称及所问属性分别检查；一般比较可组合双方的描述片段，用问号或分号分开的最多 4 个问题分别保留候选。任一部分缺少候选或必要证据超过检索上限时拒答，中文与英文对象遵循同一规则，具体限制见 [AI-Design](AI-Design.md#rag-当前基线)。
 
@@ -108,7 +110,7 @@ RAG 在教材权限校验后、检索前调用 `RagFollowUpResolver`。检测到
 
 ## Python Agent 教材问答分支
 
-[agent-service](../agent-service/README.md) 以FastAPI和有限状态机执行拆解、检索或补读、带原文引用的结论及最终模型复核。启用后复用 `/api/ai/rag/chat`、原网页和聊天持久化协议；只有新教材问题选择Python，已保存请求沿用首次engine。普通教师与循序学习继续原流程。默认普通启动保持Java基线，`run-with-agent.cmd` 可同时启动并启用两端。
+[agent-service](../agent-service/README.md) 以FastAPI和有限状态机执行拆解、检索或补读、带原文引用的结论及最终模型复核。启用后复用 `/api/ai/rag/chat` 及其 `/stream` 端点、原网页和聊天持久化协议；只有新教材问题选择Python，已保存请求沿用首次engine。普通教师与循序学习继续原流程。默认普通启动保持Java基线，`run-with-agent.cmd` 可同时启动并启用两端。
 
 启用后的调用关系已实现，并经本地模型替身联调；[首轮对照](../backend/evaluation/stage5-agent-results.md)暴露查询不匹配和过早澄清，修复后[6题真实回归](../backend/evaluation/stage5-agent-fix-results.md)通过，完整8题与独立题集仍待验证：
 

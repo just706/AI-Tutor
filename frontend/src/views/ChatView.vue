@@ -89,17 +89,18 @@
         >
           <div class="message-meta">{{ message.role === 'user' ? '你' : 'AI Tutor' }}</div>
           <div
-            v-if="message.role === 'assistant'"
+            v-if="message.role === 'assistant' && message.messageContent"
             class="message-bubble markdown-body"
             v-html="renderMarkdown(message.messageContent)"
           />
           <div v-else class="message-bubble">{{ message.messageContent }}</div>
+          <MessageStreamStatus :message="message" />
           <RagSources :sources="message.sources" />
           <RagRetry :message="message" />
           <div v-if="message.role === 'assistant' && message.memoryUpdates?.length" class="message-memory-updates">
             <span v-for="update in message.memoryUpdates" :key="update">{{ update }}</span>
           </div>
-          <div v-if="message.role === 'assistant' && !isRagConversation && !learningFlow" class="message-quick-actions">
+          <div v-if="message.role === 'assistant' && !message.streamState && !isRagConversation && !learningFlow" class="message-quick-actions">
             <el-button
               v-for="action in quickPromptActions"
               :key="action.prompt"
@@ -156,6 +157,7 @@
           @keydown.enter.exact.prevent="send"
         />
         <div class="composer-actions">
+          <el-button v-if="workspaceStore.sending" @click="workspaceStore.stopReceiving()">停止接收</el-button>
           <el-button type="primary" :icon="Promotion" :loading="workspaceStore.sending"
             :disabled="workspaceStore.loadingMessages || workspaceStore.savingDocuments || (isRagConversation && (sourcesLoading || !workspaceStore.currentConversation?.documentIds.length || unavailableTextbooks))" @click="send">
             发送
@@ -360,6 +362,7 @@ import type {
 } from '../types/domain'
 import { modeLabel } from '../utils/format'
 import { renderMarkdown } from '../utils/markdown'
+import MessageStreamStatus from '../components/MessageStreamStatus.vue'
 import RagSources from '../components/RagSources.vue'
 import RagRetry from '../components/RagRetry.vue'
 
@@ -512,6 +515,17 @@ watch(
     }
 
     messageScroller.value.scrollTop = messageScroller.value.scrollHeight
+  }
+)
+
+watch(
+  () => workspaceStore.messages[workspaceStore.messages.length - 1]?.messageContent,
+  async () => {
+    const scroller = messageScroller.value
+    if (!scroller || !workspaceStore.sending || normalizedHistoryQuery.value) return
+    const nearBottom = scroller.scrollHeight - scroller.scrollTop - scroller.clientHeight < 100
+    await nextTick()
+    if (nearBottom) scroller.scrollTop = scroller.scrollHeight
   }
 )
 
