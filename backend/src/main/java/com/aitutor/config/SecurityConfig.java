@@ -24,7 +24,8 @@ public class SecurityConfig implements WebMvcConfigurer {
                         "/api/auth/register",
                         "/api/auth/login",
                         "/api/health",
-                        "/api/health/**"
+                        "/api/health/**",
+                        "/api/public/config"
                 );
     }
 

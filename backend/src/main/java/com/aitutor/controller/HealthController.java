@@ -1,7 +1,8 @@
 package com.aitutor.controller;
 
 import com.aitutor.common.Result;
-import com.aitutor.exception.BusinessException;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -31,14 +32,15 @@ public class HealthController {
     }
 
     @GetMapping("/db")
-    public Result<Map<String, String>> databaseHealth() {
+    public ResponseEntity<Result<Map<String, String>>> databaseHealth() {
         try (Connection connection = dataSource.getConnection()) {
             Map<String, String> data = new LinkedHashMap<>();
             data.put("status", "UP");
             data.put("database", connection.getMetaData().getDatabaseProductName());
-            return Result.success(data);
+            return ResponseEntity.ok(Result.success(data));
         } catch (SQLException ex) {
-            throw new BusinessException(500, "数据库连接失败");
+            return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE)
+                    .body(Result.failure(503, "数据库连接失败"));
         }
     }
 }

@@ -1,5 +1,6 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import WorkspaceLayout from '../layouts/WorkspaceLayout.vue'
+import { useAppConfigStore } from '../stores/appConfig'
 import { useAuthStore } from '../stores/auth'
 import LoginView from '../views/LoginView.vue'
 import RegisterView from '../views/RegisterView.vue'
@@ -78,7 +79,19 @@ const router = createRouter({
 
 router.beforeEach(async (to) => {
   const authStore = useAuthStore()
+  const appConfigStore = useAppConfigStore()
   const requiresAuth = to.matched.some((record) => record.meta.requiresAuth)
+
+  await appConfigStore.load()
+  if (to.name === 'register' && !appConfigStore.registrationEnabled) {
+    return '/login'
+  }
+  if (to.name === 'knowledgeGraph' && to.query.mode === 'personal' && !appConfigStore.personalGraphEnabled) {
+    return '/library'
+  }
+  if (to.name === 'agent' && !appConfigStore.agentEnabled) {
+    return '/chat'
+  }
 
   if (requiresAuth && !authStore.isAuthenticated) {
     return '/login'

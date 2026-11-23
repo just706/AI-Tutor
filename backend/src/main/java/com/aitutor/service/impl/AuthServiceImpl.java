@@ -1,5 +1,6 @@
 package com.aitutor.service.impl;
 
+import com.aitutor.config.FeatureFlags;
 import com.aitutor.dto.LoginRequest;
 import com.aitutor.dto.RegisterRequest;
 import com.aitutor.entity.User;
@@ -11,6 +12,7 @@ import com.aitutor.vo.LoginUserVO;
 import com.aitutor.vo.LoginVO;
 import com.aitutor.vo.RegisterVO;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -25,18 +27,35 @@ public class AuthServiceImpl implements AuthService {
     private final UserMapper userMapper;
     private final BCryptPasswordEncoder passwordEncoder;
     private final JwtTokenProvider jwtTokenProvider;
+    private FeatureFlags featureFlags;
+
+    @Autowired
+    public AuthServiceImpl(UserMapper userMapper,
+                           BCryptPasswordEncoder passwordEncoder,
+                           JwtTokenProvider jwtTokenProvider,
+                           FeatureFlags featureFlags) {
+        this.userMapper = userMapper;
+        this.passwordEncoder = passwordEncoder;
+        this.jwtTokenProvider = jwtTokenProvider;
+        this.featureFlags = featureFlags;
+    }
 
     public AuthServiceImpl(UserMapper userMapper,
                            BCryptPasswordEncoder passwordEncoder,
                            JwtTokenProvider jwtTokenProvider) {
-        this.userMapper = userMapper;
-        this.passwordEncoder = passwordEncoder;
-        this.jwtTokenProvider = jwtTokenProvider;
+        this(userMapper, passwordEncoder, jwtTokenProvider, new FeatureFlags());
+    }
+
+    void setFeatureFlags(FeatureFlags featureFlags) {
+        this.featureFlags = featureFlags;
     }
 
     @Override
     @Transactional
     public RegisterVO register(RegisterRequest request) {
+        if (!featureFlags.isRegistrationEnabled()) {
+            throw new BusinessException(403, "当前不开放注册");
+        }
         String username = request.getUsername().trim();
 
         Long existingCount = userMapper.selectCount(new LambdaQueryWrapper<User>()

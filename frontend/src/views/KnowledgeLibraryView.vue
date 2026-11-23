@@ -91,7 +91,7 @@
           <div class="source-actions">
             <el-button text type="primary" @click.stop="loadDocumentDetailFlow(document.id)">查看依据</el-button>
             <el-button
-              v-if="selectedDocumentDetail?.id === document.id && personalExtraction?.status === 'failed'"
+              v-if="featureFlags.personalGraphEnabled && selectedDocumentDetail?.id === document.id && personalExtraction?.status === 'failed'"
               text
               type="success"
               :loading="graphGeneratingDocumentId === document.id"
@@ -135,7 +135,7 @@
             <p>{{ chunk.chunkText }}</p>
           </article>
         </div>
-        <section class="personal-graph-review">
+        <section v-if="featureFlags.personalGraphEnabled" class="personal-graph-review">
           <div class="section-head compact">
             <div>
               <p class="eyebrow">Personal Graph</p>
@@ -228,6 +228,7 @@ import {
   reprocessDocument,
   uploadDocument
 } from '../api'
+import { useFeatureFlags } from '../composables/useFeatureFlags'
 import { useWorkspaceStore } from '../stores/workspace'
 import type {
   DocumentChunk,
@@ -241,6 +242,8 @@ import RagSources from '../components/RagSources.vue'
 import RagRetry from '../components/RagRetry.vue'
 
 const workspaceStore = useWorkspaceStore()
+const { flags: featureFlags, ensureLoaded } = useFeatureFlags()
+void ensureLoaded()
 const textbookLearning = computed(() => workspaceStore.currentConversation?.mode === 'rag' && !!workspaceStore.activeLearningSession?.flow)
 const router = useRouter()
 const documents = ref<LearningDocument[]>([])
@@ -327,6 +330,7 @@ async function loadDocumentDetailFlow(documentId: number) {
 }
 
 async function loadPersonalGraphExtraction(documentId: number) {
+  if (!featureFlags.value.personalGraphEnabled) return
   stopExtractionPolling()
   loadingPersonalExtraction.value = true
   try {
@@ -343,6 +347,7 @@ async function loadPersonalGraphExtraction(documentId: number) {
 }
 
 async function generatePersonalGraph(documentId: number) {
+  if (!featureFlags.value.personalGraphEnabled) return
   stopExtractionPolling()
   graphGeneratingDocumentId.value = documentId
   try {
@@ -368,7 +373,7 @@ async function generatePersonalGraph(documentId: number) {
 }
 
 async function publishPersonalGraph() {
-  if (!personalExtraction.value) {
+  if (!featureFlags.value.personalGraphEnabled || !personalExtraction.value) {
     return
   }
   publishingExtraction.value = true
@@ -413,7 +418,7 @@ function stopExtractionPolling() {
 }
 
 function viewPersonalGraph() {
-  if (!personalExtraction.value) return
+  if (!featureFlags.value.personalGraphEnabled || !personalExtraction.value) return
   router.push({
     name: 'knowledgeGraph',
     query: { mode: 'personal', documentId: String(personalExtraction.value.documentId) }

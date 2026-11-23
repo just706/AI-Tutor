@@ -1,0 +1,11 @@
+target/
+.m2/
+.env
+.env.*
+!.env.example
+*.log
+logs/
+data/
+uploads/
+*.dumpstream
+*.hprof

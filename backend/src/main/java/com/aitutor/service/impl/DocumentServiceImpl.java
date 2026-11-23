@@ -1,5 +1,6 @@
 package com.aitutor.service.impl;
 
+import com.aitutor.config.FeatureFlags;
 import com.aitutor.config.RagProperties;
 import com.aitutor.entity.DocumentChunk;
 import com.aitutor.entity.LearningDocument;
@@ -52,16 +53,27 @@ public class DocumentServiceImpl implements DocumentService {
     private final DocumentChunkMapper documentChunkMapper;
     private final RagProperties ragProperties;
     private final PersonalGraphService personalGraphService;
+    private FeatureFlags featureFlags;
 
     @Autowired
     public DocumentServiceImpl(LearningDocumentMapper documentMapper,
                                DocumentChunkMapper documentChunkMapper,
                                RagProperties ragProperties,
-                               PersonalGraphService personalGraphService) {
+                               PersonalGraphService personalGraphService,
+                               FeatureFlags featureFlags) {
         this.documentMapper = documentMapper;
         this.documentChunkMapper = documentChunkMapper;
         this.ragProperties = ragProperties;
         this.personalGraphService = personalGraphService;
+        this.featureFlags = featureFlags;
+    }
+
+    /** Keeps lightweight service tests and legacy integrations source-compatible. */
+    public DocumentServiceImpl(LearningDocumentMapper documentMapper,
+                               DocumentChunkMapper documentChunkMapper,
+                               RagProperties ragProperties,
+                               PersonalGraphService personalGraphService) {
+        this(documentMapper, documentChunkMapper, ragProperties, personalGraphService, new FeatureFlags());
     }
 
     /** Keeps lightweight service tests and legacy integrations source-compatible. */
@@ -69,6 +81,10 @@ public class DocumentServiceImpl implements DocumentService {
                                DocumentChunkMapper documentChunkMapper,
                                RagProperties ragProperties) {
         this(documentMapper, documentChunkMapper, ragProperties, null);
+    }
+
+    void setFeatureFlags(FeatureFlags featureFlags) {
+        this.featureFlags = featureFlags;
     }
 
     @Override
@@ -185,9 +201,11 @@ public class DocumentServiceImpl implements DocumentService {
         deleteStoredFile(document);
     }
 
-    private PersonalGraphExtractionVO startAutomaticGraph(Long documentId, int chunkCount) {
+    PersonalGraphExtractionVO startAutomaticGraph(Long documentId, int chunkCount) {
         // Graph generation is optional; its limit must not reject a valid RAG document.
-        if (personalGraphService == null || chunkCount > PersonalGraphService.MAX_EXTRACTION_CHUNKS) {
+        if (!featureFlags.isPersonalGraphEnabled()
+                || personalGraphService == null
+                || chunkCount > PersonalGraphService.MAX_EXTRACTION_CHUNKS) {
             return null;
         }
         return personalGraphService.createExtraction(documentId);

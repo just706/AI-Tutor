@@ -1,0 +1,23 @@
+# Production environment and secrets
+.env
+.env.production
+.env.*.local
+!.env.production.example
+!.env.example
+
+# Local data, certificates, backups and runtime artifacts
+data/
+backups/
+deploy/certs/
+deploy/webroot/
+deploy/current-version
+deploy/previous-version
+*.log
+*.dumpstream
+*.hprof
+
+# Editor and OS files
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db

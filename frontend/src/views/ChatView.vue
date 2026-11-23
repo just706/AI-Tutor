@@ -162,7 +162,7 @@
             :disabled="workspaceStore.loadingMessages || workspaceStore.savingDocuments || (isRagConversation && (sourcesLoading || !workspaceStore.currentConversation?.documentIds.length || unavailableTextbooks))" @click="send">
             发送
           </el-button>
-          <el-button v-if="!learningFlow" :disabled="!draft.trim() || flowBusy"
+          <el-button v-if="!learningFlow && featureFlags.sequentialLearningEnabled" :disabled="!draft.trim() || flowBusy"
             @click="sendFlow(draft, 'start')">{{ isRagConversation ? '依据教材学习' : '循序学习' }}</el-button>
         </div>
       </footer>
@@ -351,6 +351,7 @@ import {
   getLearningAnalysisOverview,
   listDocuments
 } from '../api'
+import { useFeatureFlags } from '../composables/useFeatureFlags'
 import { useWorkspaceStore } from '../stores/workspace'
 import type {
   EvaluationOverview,
@@ -382,6 +383,8 @@ interface InspectorTab {
 }
 
 const workspaceStore = useWorkspaceStore()
+const { flags: featureFlags, ensureLoaded } = useFeatureFlags()
+void ensureLoaded()
 const route = useRoute()
 const router = useRouter()
 const draft = ref('')

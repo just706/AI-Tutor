@@ -39,6 +39,16 @@
       <el-icon><DataAnalysis /></el-icon>
       <span>Progress</span>
     </RouterLink>
+    <RouterLink
+      v-if="featureFlags.agentEnabled"
+      class="workspace-nav-item"
+      :to="{ name: 'agent' }"
+      :class="{ active: route.name === 'agent' }"
+      @click="emit('navigate')"
+    >
+      <el-icon><MagicStick /></el-icon>
+      <span>AI 建议</span>
+    </RouterLink>
   </nav>
 
   <section class="sidebar-conversations">
@@ -79,7 +89,8 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
-import { ChatDotRound, Collection, DataAnalysis, Plus, Setting, SwitchButton } from '@element-plus/icons-vue'
+import { ChatDotRound, Collection, DataAnalysis, MagicStick, Plus, Setting, SwitchButton } from '@element-plus/icons-vue'
+import { useFeatureFlags } from '../composables/useFeatureFlags'
 import { useAuthStore } from '../stores/auth'
 import { useWorkspaceStore } from '../stores/workspace'
 import { formatTime, modeLabel } from '../utils/format'
@@ -89,6 +100,8 @@ const route = useRoute()
 const router = useRouter()
 const authStore = useAuthStore()
 const workspaceStore = useWorkspaceStore()
+const { flags: featureFlags, ensureLoaded } = useFeatureFlags()
+void ensureLoaded()
 const conversationQuery = computed(() => ({ conversationId: workspaceStore.currentConversationId || undefined }))
 
 async function newStudySession() {

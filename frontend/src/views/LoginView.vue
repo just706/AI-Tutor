@@ -25,7 +25,7 @@
         </el-button>
       </el-form>
 
-      <div class="auth-switch">
+      <div v-if="featureFlags.registrationEnabled" class="auth-switch">
         <span>还没有账号？</span>
         <RouterLink to="/register">注册</RouterLink>
       </div>
@@ -37,10 +37,13 @@
 import { ElMessage } from 'element-plus'
 import { reactive } from 'vue'
 import { RouterLink, useRouter } from 'vue-router'
+import { useFeatureFlags } from '../composables/useFeatureFlags'
 import { useAuthStore } from '../stores/auth'
 
 const router = useRouter()
 const authStore = useAuthStore()
+const { flags: featureFlags, ensureLoaded } = useFeatureFlags()
+void ensureLoaded()
 const form = reactive({
   username: '',
   password: ''

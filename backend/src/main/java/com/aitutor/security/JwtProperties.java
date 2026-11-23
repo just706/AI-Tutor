@@ -34,4 +34,11 @@ public class JwtProperties {
     public void setExpireMinutes(Long expireMinutes) {
         this.expireMinutes = expireMinutes;
     }
+
+    public boolean isDevelopmentSecret() {
+        return secret == null || secret.isBlank()
+                || "dev-only-ai-tutor-jwt-secret-change-me".equals(secret)
+                || "replace-with-a-long-random-secret".equals(secret)
+                || secret.length() < 32;
+    }
 }

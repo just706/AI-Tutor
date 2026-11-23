@@ -1,6 +1,7 @@
 package com.aitutor.service.impl;
 
 import com.aitutor.ai.AiChatResult;
+import com.aitutor.config.FeatureFlags;
 import com.aitutor.ai.AiMessage;
 import com.aitutor.ai.AiPromptBuilder;
 import com.aitutor.ai.DeepSeekClient;
@@ -86,9 +87,33 @@ public class PersonalGraphServiceImpl implements PersonalGraphService {
     private final DeepSeekClient deepSeekClient;
     private final AiPromptBuilder aiPromptBuilder;
     private final ObjectMapper objectMapper;
+    private FeatureFlags featureFlags;
 
     @Autowired
     private ApplicationContext applicationContext;
+
+    @Autowired
+    public PersonalGraphServiceImpl(LearningDocumentMapper documentMapper,
+                                    DocumentChunkMapper documentChunkMapper,
+                                    PersonalGraphExtractionMapper extractionMapper,
+                                    PersonalKnowledgeNodeMapper nodeMapper,
+                                    PersonalKnowledgeEdgeMapper edgeMapper,
+                                    AiCallLogMapper aiCallLogMapper,
+                                    DeepSeekClient deepSeekClient,
+                                    AiPromptBuilder aiPromptBuilder,
+                                    ObjectMapper objectMapper,
+                                    FeatureFlags featureFlags) {
+        this.documentMapper = documentMapper;
+        this.documentChunkMapper = documentChunkMapper;
+        this.extractionMapper = extractionMapper;
+        this.nodeMapper = nodeMapper;
+        this.edgeMapper = edgeMapper;
+        this.aiCallLogMapper = aiCallLogMapper;
+        this.deepSeekClient = deepSeekClient;
+        this.aiPromptBuilder = aiPromptBuilder;
+        this.objectMapper = objectMapper;
+        this.featureFlags = featureFlags;
+    }
 
     public PersonalGraphServiceImpl(LearningDocumentMapper documentMapper,
                                     DocumentChunkMapper documentChunkMapper,
@@ -99,19 +124,23 @@ public class PersonalGraphServiceImpl implements PersonalGraphService {
                                     DeepSeekClient deepSeekClient,
                                     AiPromptBuilder aiPromptBuilder,
                                     ObjectMapper objectMapper) {
-        this.documentMapper = documentMapper;
-        this.documentChunkMapper = documentChunkMapper;
-        this.extractionMapper = extractionMapper;
-        this.nodeMapper = nodeMapper;
-        this.edgeMapper = edgeMapper;
-        this.aiCallLogMapper = aiCallLogMapper;
-        this.deepSeekClient = deepSeekClient;
-        this.aiPromptBuilder = aiPromptBuilder;
-        this.objectMapper = objectMapper;
+        this(documentMapper, documentChunkMapper, extractionMapper, nodeMapper, edgeMapper,
+                aiCallLogMapper, deepSeekClient, aiPromptBuilder, objectMapper, new FeatureFlags());
+    }
+
+    void setFeatureFlags(FeatureFlags featureFlags) {
+        this.featureFlags = featureFlags;
+    }
+
+    private void requireGraphEnabled() {
+        if (!featureFlags.isPersonalGraphEnabled()) {
+            throw new BusinessException(403, "个人图谱当前未开放");
+        }
     }
 
     @Override
     public PersonalGraphExtractionVO createExtraction(Long documentId) {
+        requireGraphEnabled();
         Long userId = UserContext.getRequired().getId();
         LearningDocument document = requireOwnedDocument(userId, documentId);
         if (!DOCUMENT_STATUS_COMPLETED.equals(document.getProcessStatus())) {
@@ -192,6 +221,7 @@ public class PersonalGraphServiceImpl implements PersonalGraphService {
     @Override
     @Transactional
     public PersonalGraphExtractionVO publish(Long extractionId) {
+        requireGraphEnabled();
         Long userId = UserContext.getRequired().getId();
         PersonalGraphExtraction extraction = requireOwnedExtraction(userId, extractionId);
         if (STATUS_PUBLISHED.equals(extraction.getStatus())) {
@@ -251,6 +281,7 @@ public class PersonalGraphServiceImpl implements PersonalGraphService {
 
     @Override
     public PersonalGraphVO graph(Long documentId) {
+        requireGraphEnabled();
         Long userId = UserContext.getRequired().getId();
         if (documentId != null) {
             requireOwnedDocument(userId, documentId);

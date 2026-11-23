@@ -1,0 +1,23 @@
+# Business dependency order from docs/Database.md. Do not sort alphabetically.
+backend/src/main/resources/db/stage1-user.sql
+backend/src/main/resources/db/stage2-student-profile.sql
+backend/src/main/resources/db/stage3-conversation-chat.sql
+backend/src/main/resources/db/stage4-ai-chat.sql
+backend/src/main/resources/db/stage6-teaching.sql
+backend/src/main/resources/db/stage7-question-answer.sql
+backend/src/main/resources/db/stage8-rag.sql
+backend/src/main/resources/db/stage9-analysis.sql
+backend/src/main/resources/db/stage10-agent.sql
+backend/src/main/resources/db/stage12-learning-session.sql
+backend/src/main/resources/db/stage13-knowledge-map.sql
+backend/src/main/resources/db/stage14-learner-memory.sql
+backend/src/main/resources/db/stage15-evaluation-governance.sql
+backend/src/main/resources/db/stage16-personal-graph.sql
+backend/src/main/resources/db/stage17-async-personal-graph.sql
+backend/src/main/resources/db/stage18-conversation-documents.sql
+backend/src/main/resources/db/stage19-chat-rag-sources.sql
+backend/src/main/resources/db/stage20-rag-retry.sql
+backend/src/main/resources/db/stage21-tutor-flow.sql
+backend/src/main/resources/db/stage22-learning-evidence.sql
+backend/src/main/resources/db/stage23-review-tasks.sql
+backend/src/main/resources/db/stage24-teaching-binding.sql

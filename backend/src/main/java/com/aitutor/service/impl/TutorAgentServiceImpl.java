@@ -1,5 +1,6 @@
 package com.aitutor.service.impl;
 
+import com.aitutor.config.FeatureFlags;
 import com.aitutor.dto.AiChatRequest;
 import com.aitutor.ai.AiStreamConsumer;
 import com.aitutor.ai.TutorChatPlan;
@@ -28,6 +29,7 @@ import com.aitutor.vo.TeachingStrategyDecisionVO;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -72,7 +74,9 @@ public class TutorAgentServiceImpl implements TutorAgentService {
     private final LearningSessionStepMapper learningSessionStepMapper;
     private final ObjectMapper objectMapper;
     private final LearningFlowService learningFlowService;
+    private FeatureFlags featureFlags;
 
+    @Autowired
     public TutorAgentServiceImpl(TutorOrchestratorService tutorOrchestratorService,
                                  TeachingStrategyService teachingStrategyService,
                                  KnowledgeMapService knowledgeMapService,
@@ -80,7 +84,9 @@ public class TutorAgentServiceImpl implements TutorAgentService {
                                  ConversationMapper conversationMapper,
                                  LearningSessionMapper learningSessionMapper,
                                  LearningSessionStepMapper learningSessionStepMapper,
-                                 ObjectMapper objectMapper, LearningFlowService learningFlowService) {
+                                 ObjectMapper objectMapper,
+                                 LearningFlowService learningFlowService,
+                                 FeatureFlags featureFlags) {
         this.tutorOrchestratorService = tutorOrchestratorService;
         this.teachingStrategyService = teachingStrategyService;
         this.knowledgeMapService = knowledgeMapService;
@@ -90,6 +96,25 @@ public class TutorAgentServiceImpl implements TutorAgentService {
         this.learningSessionStepMapper = learningSessionStepMapper;
         this.objectMapper = objectMapper;
         this.learningFlowService = learningFlowService;
+        this.featureFlags = featureFlags;
+    }
+
+    public TutorAgentServiceImpl(TutorOrchestratorService tutorOrchestratorService,
+                                 TeachingStrategyService teachingStrategyService,
+                                 KnowledgeMapService knowledgeMapService,
+                                 LearnerMemoryService learnerMemoryService,
+                                 ConversationMapper conversationMapper,
+                                 LearningSessionMapper learningSessionMapper,
+                                 LearningSessionStepMapper learningSessionStepMapper,
+                                 ObjectMapper objectMapper,
+                                 LearningFlowService learningFlowService) {
+        this(tutorOrchestratorService, teachingStrategyService, knowledgeMapService, learnerMemoryService,
+                conversationMapper, learningSessionMapper, learningSessionStepMapper, objectMapper,
+                learningFlowService, new FeatureFlags());
+    }
+
+    void setFeatureFlags(FeatureFlags featureFlags) {
+        this.featureFlags = featureFlags;
     }
 
     @Override
@@ -105,6 +130,10 @@ public class TutorAgentServiceImpl implements TutorAgentService {
     }
 
     private TutorAgentChatVO chatInternal(TutorAgentChatRequest request, AiStreamConsumer consumer) {
+        if (!featureFlags.isSequentialLearningEnabled()
+                && (request.getFlowAction() != null || request.getLearningSessionId() != null)) {
+            throw new BusinessException(403, "循序学习当前未开放");
+        }
         Long userId = UserContext.getRequired().getId();
         Conversation conversation = requireOwnedConversation(userId, request.getConversationId());
 

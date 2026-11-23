@@ -24,6 +24,13 @@ mybatis-plus:
     map-underscore-to-camel-case: true
 
 app:
+  auth:
+    registration-enabled: ${APP_AUTH_REGISTRATION_ENABLED:true}
+    login-limit-max: ${APP_AUTH_LOGIN_LIMIT_MAX:5}
+    login-limit-window-seconds: ${APP_AUTH_LOGIN_LIMIT_WINDOW_SECONDS:60}
+  features:
+    sequential-learning-enabled: ${APP_FEATURES_SEQUENTIAL_LEARNING_ENABLED:true}
+    personal-graph-enabled: ${APP_FEATURES_PERSONAL_GRAPH_ENABLED:true}
   agent:
     enabled: ${PYTHON_AGENT_ENABLED:false}
     base-url: ${PYTHON_AGENT_BASE_URL:http://127.0.0.1:8091}

@@ -35,6 +35,17 @@ stage24-teaching-binding.sql
 
 `repair-stage6-encoding.sql` 是针对已有环境的字符集修复脚本，不属于新库必跑步骤。脚本中的 `INSERT IGNORE`、更新和条件加列行为仍应在目标库上先检查。
 
+## 生产迁移账本
+
+生产部署使用 `deploy/db/scripts.order` 固化上述顺序，不按文件名字典序执行。`deploy/db/migration-ledger.sql` 创建 `deployment_migration_ledger` 表，记录脚本名、SHA-256 校验值、执行时间和结果。
+
+```bash
+./deploy/scripts/init-db.sh
+./deploy/scripts/migrate-db.sh
+```
+
+`migrate-db.sh` 会先确保账本表存在，再只执行未记录成功的脚本；若同一脚本的校验值发生变化，会停止并要求人工确认。迁移前仍须先备份，备份与恢复命令见 [Deployment.md](Deployment.md#备份)。账本只防止误执行，不替代对 `INSERT IGNORE`、`UPDATE` 和条件加列脚本的人工审查。
+
 Windows 示例（在项目根目录打开 MySQL 客户端后执行）：
 
 ```sql
