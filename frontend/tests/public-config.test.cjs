@@ -26,6 +26,7 @@ test('public config only exposes boolean feature flags', async () => {
     sequentialLearningEnabled: true,
     personalGraphEnabled: false,
     agentEnabled: true,
+    demoEnabled: true,
     jwtSecret: 'must-not-appear'
   }))
   config.resetPublicConfigCache()
@@ -33,12 +34,13 @@ test('public config only exposes boolean feature flags', async () => {
   const result = await config.fetchPublicConfig()
 
   assert.deepEqual(Object.keys(result).sort(), [
-    'agentEnabled', 'personalGraphEnabled', 'registrationEnabled', 'sequentialLearningEnabled'
+    'agentEnabled', 'demoEnabled', 'personalGraphEnabled', 'registrationEnabled', 'sequentialLearningEnabled'
   ])
   assert.equal(result.registrationEnabled, false)
   assert.equal(result.sequentialLearningEnabled, true)
   assert.equal(result.personalGraphEnabled, false)
   assert.equal(result.agentEnabled, true)
+  assert.equal(result.demoEnabled, true)
 })
 
 test('failed public config request falls back to safe disabled defaults', async () => {
@@ -51,6 +53,7 @@ test('failed public config request falls back to safe disabled defaults', async 
   assert.equal(result.sequentialLearningEnabled, false)
   assert.equal(result.personalGraphEnabled, false)
   assert.equal(result.agentEnabled, false)
+  assert.equal(result.demoEnabled, false)
 })
 
 test('cached public config is reused until reset', async () => {

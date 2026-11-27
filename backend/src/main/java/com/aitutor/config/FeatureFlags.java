@@ -28,12 +28,17 @@ public class FeatureFlags {
         return agent.isEnabled();
     }
 
+    public boolean isDemoEnabled() {
+        return features.isDemoEnabled();
+    }
+
     public PublicConfigVO publicView() {
         return new PublicConfigVO(
                 isRegistrationEnabled(),
                 isSequentialLearningEnabled(),
                 isPersonalGraphEnabled(),
-                isAgentEnabled()
+                isAgentEnabled(),
+                isDemoEnabled()
         );
     }
 
@@ -64,6 +69,10 @@ public class FeatureFlags {
     public static class Features {
         private boolean sequentialLearningEnabled = true;
         private boolean personalGraphEnabled = true;
+        private boolean demoEnabled = false;
+
+        public boolean isDemoEnabled() { return demoEnabled; }
+        public void setDemoEnabled(boolean demoEnabled) { this.demoEnabled = demoEnabled; }
 
         public boolean isSequentialLearningEnabled() {
             return sequentialLearningEnabled;

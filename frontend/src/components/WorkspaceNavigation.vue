@@ -14,6 +14,15 @@
   <nav class="workspace-nav workspace-hub-nav" aria-label="主导航">
     <RouterLink
       class="workspace-nav-item"
+      :to="{ name: 'discover' }"
+      :class="{ active: route.name === 'discover' || route.name === 'learn' }"
+      @click="emit('navigate')"
+    >
+      <el-icon><Reading /></el-icon>
+      <span>学习中心</span>
+    </RouterLink>
+    <RouterLink
+      class="workspace-nav-item"
       :to="{ name: 'chat', query: conversationQuery }"
       :class="{ active: route.name === 'chat' && !route.query.panel }"
       @click="emit('navigate')"
@@ -38,6 +47,16 @@
     >
       <el-icon><DataAnalysis /></el-icon>
       <span>Progress</span>
+    </RouterLink>
+    <RouterLink
+      v-if="featureFlags.demoEnabled"
+      class="workspace-nav-item"
+      :to="{ name: 'demoCatalog' }"
+      :class="{ active: route.name === 'gravityDemo' || route.name === 'linearDemo' || route.name === 'demoCatalog' }"
+      @click="emit('navigate')"
+    >
+      <el-icon><Opportunity /></el-icon>
+      <span>互动演示</span>
     </RouterLink>
     <RouterLink
       v-if="featureFlags.agentEnabled"
@@ -89,7 +108,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
-import { ChatDotRound, Collection, DataAnalysis, MagicStick, Plus, Setting, SwitchButton } from '@element-plus/icons-vue'
+import { ChatDotRound, Collection, DataAnalysis, MagicStick, Opportunity, Plus, Reading, Setting, SwitchButton } from '@element-plus/icons-vue'
 import { useFeatureFlags } from '../composables/useFeatureFlags'
 import { useAuthStore } from '../stores/auth'
 import { useWorkspaceStore } from '../stores/workspace'
@@ -116,6 +135,11 @@ async function selectConversation(conversationId: number) {
 }
 
 async function logout() {
+  // 先离开演示页，允许其保存进度或让用户取消离开。
+  if (route.name === 'gravityDemo' || route.name === 'linearDemo') {
+    await router.push({ name: 'chat' })
+    if (route.name === 'gravityDemo' || route.name === 'linearDemo') return
+  }
   workspaceStore.reset()
   authStore.logout()
   await router.push('/login')

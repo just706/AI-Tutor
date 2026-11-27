@@ -1,0 +1,15 @@
+.experiment-controls { margin-top: 22px; }
+.control-heading { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; font-weight: 700; }
+.control-heading output { color: var(--color-primary); font-size: 22px; font-variant-numeric: tabular-nums; }
+.control-heading small, .energy-readout small { font-size: 13px; }
+.height-slider { width: 100%; margin: 15px 0 6px; accent-color: var(--color-primary); }
+.height-slider:focus-visible { outline: 3px solid var(--color-accent); outline-offset: 3px; }
+.range-labels { display: flex; justify-content: space-between; color: var(--color-muted); font-size: 12px; }
+.energy-readout { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 22px; padding: 18px; border-radius: 8px; background: var(--color-surface-soft); }
+.energy-readout > div { display: grid; gap: 7px; }
+.energy-readout span, .energy-readout small { color: var(--color-muted); }
+.energy-readout span { font-size: 13px; }
+.energy-readout strong { font-size: 24px; font-variant-numeric: tabular-nums; }
+.energy-readout .formula strong { font-size: 17px; }
+.experiment-note { margin: 15px 0 0; color: var(--color-muted); font-size: 13px; line-height: 1.7; }
+@media (max-width: 520px) { .energy-readout { grid-template-columns: 1fr; } }

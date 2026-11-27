@@ -11,6 +11,7 @@ export const useAppConfigStore = defineStore('appConfig', () => {
   const sequentialLearningEnabled = computed(() => config.value.sequentialLearningEnabled)
   const personalGraphEnabled = computed(() => config.value.personalGraphEnabled)
   const agentEnabled = computed(() => config.value.agentEnabled)
+  const demoEnabled = computed(() => config.value.demoEnabled)
 
   async function load(force = false) {
     if (loaded.value && !force) return config.value
@@ -32,6 +33,7 @@ export const useAppConfigStore = defineStore('appConfig', () => {
     sequentialLearningEnabled,
     personalGraphEnabled,
     agentEnabled,
+    demoEnabled,
     load
   }
 })

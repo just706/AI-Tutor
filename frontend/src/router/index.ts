@@ -28,6 +28,26 @@ const router = createRouter({
       meta: { requiresAuth: true },
       children: [
         {
+          path: 'discover',
+          name: 'discover',
+          component: () => import('../views/DiscoverView.vue')
+        },
+        {
+          path: 'demos',
+          name: 'demoCatalog',
+          component: () => import('../views/DemoCatalogView.vue')
+        },
+        {
+          path: 'demos/gravity-energy',
+          name: 'gravityDemo',
+          component: () => import('../views/DemoLessonView.vue')
+        },
+        {
+          path: 'demos/linear-function',
+          name: 'linearDemo',
+          component: () => import('../views/LinearFunctionView.vue')
+        },
+        {
           path: 'dashboard',
           name: 'dashboard',
           component: () => import('../views/DashboardView.vue')
@@ -90,6 +110,9 @@ router.beforeEach(async (to) => {
     return '/library'
   }
   if (to.name === 'agent' && !appConfigStore.agentEnabled) {
+    return '/chat'
+  }
+  if ((to.name === 'gravityDemo' || to.name === 'linearDemo' || to.name === 'demoCatalog') && !appConfigStore.demoEnabled) {
     return '/chat'
   }
 

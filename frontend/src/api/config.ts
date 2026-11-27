@@ -3,13 +3,15 @@ export interface PublicAppConfig {
   sequentialLearningEnabled: boolean
   personalGraphEnabled: boolean
   agentEnabled: boolean
+  demoEnabled: boolean
 }
 
 const SAFE_DEFAULTS: PublicAppConfig = {
   registrationEnabled: false,
   sequentialLearningEnabled: false,
   personalGraphEnabled: false,
-  agentEnabled: false
+  agentEnabled: false,
+  demoEnabled: false
 }
 
 let cached: PublicAppConfig | null = null
@@ -20,7 +22,8 @@ function normalize(value: unknown): PublicAppConfig {
     registrationEnabled: data.registrationEnabled === true,
     sequentialLearningEnabled: data.sequentialLearningEnabled === true,
     personalGraphEnabled: data.personalGraphEnabled === true,
-    agentEnabled: data.agentEnabled === true
+    agentEnabled: data.agentEnabled === true,
+    demoEnabled: data.demoEnabled === true
   }
 }
 

@@ -20,7 +20,8 @@ export function useFeatureFlags(): {
       registrationEnabled: store.registrationEnabled,
       sequentialLearningEnabled: store.sequentialLearningEnabled,
       personalGraphEnabled: store.personalGraphEnabled,
-      agentEnabled: store.agentEnabled
+      agentEnabled: store.agentEnabled,
+      demoEnabled: store.demoEnabled
     }
   })
 

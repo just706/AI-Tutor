@@ -68,6 +68,10 @@ onBeforeUnmount(() => desktopViewport.removeEventListener('change', closeDesktop
 watch(() => route.fullPath, () => { navigationOpen.value = false })
 
 const routeTitles: Record<string, string> = {
+  discover: '学习中心',
+  gravityDemo: '互动演示',
+  linearDemo: '互动演示',
+  demoCatalog: '互动演示',
   chat: 'AI Chat',
   learn: '学习路径详情',
   knowledgeGraph: '知识关系图谱',
