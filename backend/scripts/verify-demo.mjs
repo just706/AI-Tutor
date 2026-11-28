@@ -7,6 +7,7 @@ import { createServer } from 'node:net';
 import { once } from 'node:events';
 import { setTimeout as delay } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
+import { createRequire } from 'node:module';
 import path from 'node:path';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
@@ -100,6 +101,8 @@ try {
   sql(`CREATE DATABASE ${schema} CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci`, false);
   created = true;
   sql(readFileSync(path.join(backend, 'src/main/resources/db/stage1-user.sql'), 'utf8'));
+  sql(readFileSync(path.join(backend, 'src/main/resources/db/stage6-teaching.sql'), 'utf8'));
+  sql(readFileSync(path.join(backend, 'src/main/resources/db/stage26-computing-foundations.sql'), 'utf8'));
   const migration = readFileSync(path.join(backend, 'src/main/resources/db/stage25-interactive-demo.sql'), 'utf8');
   sql(migration);
   sql(migration);
@@ -115,6 +118,44 @@ try {
     tokens.push((await call(base, '/auth/login', { method: 'POST', body: { username: user, password: passphrase } })).token);
   }
   const [a, b] = tokens;
+  if (process.env.DISCOVER_BASE_URL) {
+    const require = createRequire(import.meta.url);
+    const { chromium } = require(require.resolve('playwright', { paths: [path.join(backend, 'target/browser-tools')] }));
+    const browser = await chromium.launch({ headless: true, executablePath: process.env.CHROME_PATH || 'C:/Program Files/Google/Chrome/Application/chrome.exe' });
+    try {
+      const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
+      await page.addInitScript(token => localStorage.setItem('ai_tutor_token', token), a);
+      const writes = [];
+      await page.route('**/api/**', async route => {
+        const request = route.request();
+        const pathname = new URL(request.url()).pathname;
+        if (!pathname.startsWith('/api/')) return route.continue();
+        if (request.method() !== 'GET') writes.push(`${request.method()} ${pathname}`);
+        if (pathname === '/api/profile' || pathname === '/api/conversations') {
+          return route.fulfill({ json: { code: 200, data: pathname.endsWith('profile') ? null : [] } });
+        }
+        const response = await route.fetch({ url: base + pathname.slice(4) + new URL(request.url()).search });
+        return route.fulfill({ response });
+      });
+      const before = sql('SELECT COUNT(*) FROM learning_record');
+      await page.goto(`${process.env.DISCOVER_BASE_URL}/discover`);
+      await page.getByRole('heading', { name: '基础语法', exact: true }).waitFor();
+      await page.getByRole('button', { name: '计算机网络', exact: true }).click();
+      await page.getByRole('heading', { name: 'HTTP请求与响应', exact: true }).waitFor();
+      const pointId = sql("SELECT id FROM knowledge_point WHERE subject='计算机网络' AND name='HTTP请求与响应'");
+      const pointCard = page.locator('article').filter({ has: page.getByRole('heading', { name: 'HTTP请求与响应', exact: true }) });
+      const pointUrl = new URL(await pointCard.getByRole('link', { name: '学习此知识点' }).getAttribute('href'), process.env.DISCOVER_BASE_URL);
+      assert.equal(pointUrl.pathname, '/learn');
+      assert.equal(pointUrl.searchParams.get('subject'), '计算机网络');
+      assert.equal(pointUrl.searchParams.get('knowledgePointId'), pointId);
+      await page.getByRole('button', { name: '物理', exact: true }).click();
+      await page.getByRole('link', { name: '打开互动演示' }).waitFor();
+      assert.deepEqual(writes, [], '浏览学习中心不得发出写入或 AI 请求');
+      assert.equal(sql('SELECT COUNT(*) FROM learning_record'), before, '浏览学习中心不得新增学习记录');
+      assert.equal(sql('SELECT COUNT(*) FROM interactive_demo_progress'), '0', '浏览学习中心不得新增演示进度');
+      pass('真实知识树和演示接口驱动学习中心，浏览不写入学习记录');
+    } finally { await browser.close(); }
+  }
   await call(base, '/demos', { code: 401 });
   const courses = await call(base, '/demos', { token: a });
   const course = await call(base, '/demos/gravity-energy', { token: a });
@@ -218,6 +259,32 @@ try {
   await call(base, '/demos', { token: disabledUser, code: 403 });
   await call(base, '/demos/gravity-energy/progress', { token: disabledUser, code: 403 });
   pass('服务端关闭时拒绝访问');
+  if (process.env.DISCOVER_BASE_URL) {
+    const require = createRequire(import.meta.url);
+    const { chromium } = require(require.resolve('playwright', { paths: [path.join(backend, 'target/browser-tools')] }));
+    const browser = await chromium.launch({ headless: true, executablePath: process.env.CHROME_PATH || 'C:/Program Files/Google/Chrome/Application/chrome.exe' });
+    try {
+      const page = await browser.newPage();
+      await page.addInitScript(token => localStorage.setItem('ai_tutor_token', token), disabledUser);
+      const demoRequests = [];
+      await page.route('**/api/**', async route => {
+        const request = route.request();
+        const url = new URL(request.url());
+        if (!url.pathname.startsWith('/api/')) return route.continue();
+        if (url.pathname.startsWith('/api/demos')) demoRequests.push(url.pathname);
+        if (url.pathname === '/api/profile' || url.pathname === '/api/conversations') {
+          return route.fulfill({ json: { code: 200, data: url.pathname.endsWith('profile') ? null : [] } });
+        }
+        return route.fulfill({ response: await route.fetch({ url: base + url.pathname.slice(4) + url.search }) });
+      });
+      await page.goto(`${process.env.DISCOVER_BASE_URL}/discover`);
+      await page.getByRole('heading', { name: '基础语法', exact: true }).waitFor();
+      assert.equal(await page.getByRole('heading', { name: '互动演示', exact: true }).count(), 0);
+      assert.equal(await page.getByRole('link', { name: '打开互动演示' }).count(), 0);
+      assert.deepEqual(demoRequests, [], '关闭开关时不应请求演示目录');
+      pass('真实配置关闭时学习中心隐藏演示且不请求演示目录');
+    } finally { await browser.close(); }
+  }
 } finally {
   await stop();
   if (created) {
