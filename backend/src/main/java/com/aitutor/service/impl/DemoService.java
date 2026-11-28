@@ -19,6 +19,7 @@ import java.util.UUID;
 public class DemoService {
     private static final String GRAVITY = "gravity-energy";
     private static final String LINEAR = "linear-function";
+    private static final String ARRAY = "array-insertion";
     private final FeatureFlags flags;
     private final JdbcTemplate jdbc;
     private final ObjectMapper mapper;
@@ -41,7 +42,7 @@ public class DemoService {
 
     public List<Course> list(String subject) {
         requireEnabled();
-        return List.of(definition(GRAVITY).course(), definition(LINEAR).course()).stream()
+        return List.of(definition(GRAVITY).course(), definition(LINEAR).course(), definition(ARRAY).course()).stream()
                 .filter(course -> subject == null || subject.isBlank() || course.subject().equals(subject)).toList();
     }
 
@@ -58,6 +59,10 @@ public class DemoService {
                 LINEAR, new Question("linear-evaluate", "当 y = 2x + 1，x = 2 时，y 等于多少？",
                 List.of(new Option("3", "3"), new Option("5", "5"), new Option("7", "7")))),
                 "5", "把 x = 2 代入 y = 2x + 1，得到 y = 2 × 2 + 1 = 5。");
+        if (ARRAY.equals(slug)) return new Definition(new Course(ARRAY, "1.0.0", "computer-science", "数组中的插入", "选择插入位置，观察顺序表中的元素如何移动。",
+                ARRAY, new Question("array-shift-count", "长度为 4 的顺序表在索引 1 插入一个元素，需要向右移动几个原有元素？",
+                List.of(new Option("1", "1 个"), new Option("3", "3 个"), new Option("4", "4 个")))),
+                "3", "原索引 1、2、3 的三个元素向右移动，腾出索引 1。这里假设已有足够容量。");
         throw new BusinessException(404, "演示课程不存在。");
     }
 
@@ -160,6 +165,13 @@ public class DemoService {
         validateState(GRAVITY, state);
     }
     static void validateState(String slug, JsonNode state) {
+        if (ARRAY.equals(slug)) {
+            requireKeys(state, Set.of("prediction", "predictionConfirmed", "insertIndex", "activeAttemptRequestId"));
+            validateCommon(state);
+            JsonNode index = state.get("insertIndex");
+            if (!index.isInt() || !inRange(index, 0, 4)) throw invalid();
+            return;
+        }
         if (LINEAR.equals(slug)) {
             requireKeys(state, Set.of("prediction", "predictionConfirmed", "k", "b", "activeAttemptRequestId"));
             validateCommon(state);

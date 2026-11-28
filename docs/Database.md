@@ -31,6 +31,8 @@ stage21-tutor-flow.sql
 stage22-learning-evidence.sql
 stage23-review-tasks.sql
 stage24-teaching-binding.sql
+stage25-interactive-demo.sql
+stage26-computing-foundations.sql
 ```
 
 `repair-stage6-encoding.sql` 是针对已有环境的字符集修复脚本，不属于新库必跑步骤。脚本中的 `INSERT IGNORE`、更新和条件加列行为仍应在目标库上先检查。
@@ -151,6 +153,28 @@ SOURCE D:/AI-Tutor/backend/src/main/resources/db/stage23-review-tasks.sql;
 ```sql
 SOURCE D:/AI-Tutor/backend/src/main/resources/db/stage24-teaching-binding.sql;
 ```
+
+## 已有库升级互动演示
+
+在 stage24 后执行 `stage25-interactive-demo.sql`。该迁移新增互动课程的个人进度和作答记录表，不回填或改写既有学习记录。升级前先备份目标数据库；先在隔离库验证脚本及回滚策略。应用回退时保留新增表及其中数据，避免丢失演示进度。
+
+```sql
+SOURCE D:/AI-Tutor/backend/src/main/resources/db/stage25-interactive-demo.sql;
+```
+
+生产部署须在备份并核对目标环境后运行迁移脚本；功能由 `APP_FEATURES_DEMO_ENABLED` 控制，默认关闭。数据库迁移与开放功能是两个独立步骤。
+
+## 已有库扩展计算机基础目录
+
+`stage26-computing-foundations.sql` 为数据结构、计算机网络和操作系统增加一批独立编写的入门目录，最多新增 3 个学科根节点和 12 个知识点；不删除或改写已有节点、学习记录和图谱依赖。它只提供知识点名称，不代表相关教材、题库或学习效果已经验收。
+
+先备份并核对目标库，在没有其他知识目录修改操作时串行执行：
+
+```sql
+SOURCE D:/AI-Tutor/backend/src/main/resources/db/stage26-computing-foundations.sql;
+```
+
+脚本可重复执行并保留现有节点 ID 和排序。发现跨学科或其他路径同名时，脚本跳过可能产生歧义的节点；根节点存在歧义时跳过整棵子树。执行后需核对各学科的实际目录。跳过项目不会自动补入；处理完冲突后可重新执行。回退应用时保留已产生的节点及用户关联记录，避免失去已有学习数据。新节点未预设先修依赖关系。
 
 ## 表清单
 

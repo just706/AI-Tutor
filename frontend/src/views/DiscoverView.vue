@@ -136,8 +136,8 @@ const visibleKnowledge = computed(() => allKnowledge.value.filter(point => match
 const visibleResources = computed(() => learningResources.filter(resource => matches(resource.subject, resource.title, resource.subject, resource.description, resource.provider)))
 const visibleDemos = computed(() => availableDemos.value.filter(demo => matches(demoSubject(demo), demo.title, demo.summary, demoSubject(demo))))
 
-function demoSubject(demo: DemoCourse) { return demo.subject === 'physics' ? '物理' : demo.subject === 'math' ? '数学' : demo.subject }
-function demoRoute(slug: string) { return slug === 'gravity-energy' ? 'gravityDemo' : slug === 'linear-function' ? 'linearDemo' : '' }
+function demoSubject(demo: DemoCourse) { return demo.subject === 'physics' ? '物理' : demo.subject === 'math' ? '数学' : demo.subject === 'computer-science' ? '数据结构' : demo.subject }
+function demoRoute(slug: string) { return slug === 'gravity-energy' ? 'gravityDemo' : slug === 'linear-function' ? 'linearDemo' : slug === 'array-insertion' ? 'arrayDemo' : '' }
 function subjectMark(subject: string) { return ({ Java: 'J', 数据结构: '结', 计算机网络: '网', 操作系统: '系', 数学: '∑', 物理: 'φ' } as Record<string, string>)[subject] || subject.slice(0, 1) }
 function resourceLink(id: string) { return { name: 'discover', query: { resource: id, ...(category.value !== '全部' ? { subject: category.value } : {}), ...(search.value ? { q: search.value } : {}) } } }
 function closeResource() {

@@ -6,10 +6,11 @@
     <p v-else-if="!courses.length">暂无可用的互动课程。</p>
     <div v-else class="course-grid">
       <article v-for="course in courses" :key="course.slug" class="course-card">
-        <span class="badge">{{ course.subject === 'physics' ? '物理' : course.subject === 'math' ? '数学' : course.subject }}</span>
+        <span class="badge">{{ course.subject === 'physics' ? '物理' : course.subject === 'math' ? '数学' : course.subject === 'computer-science' ? '数据结构' : course.subject }}</span>
         <h2>{{ course.title }}</h2><p>{{ course.summary }}</p>
         <RouterLink v-if="course.slug === 'gravity-energy' && course.template === 'gravity-energy'" :to="{ name: 'gravityDemo' }">开始学习 →</RouterLink>
         <RouterLink v-else-if="course.slug === 'linear-function' && course.template === 'linear-function'" :to="{ name: 'linearDemo' }">开始学习 →</RouterLink>
+        <RouterLink v-else-if="course.slug === 'array-insertion' && course.template === 'array-insertion'" :to="{ name: 'arrayDemo' }">开始学习 →</RouterLink>
         <span v-else>该课程暂不可用</span>
       </article>
     </div>

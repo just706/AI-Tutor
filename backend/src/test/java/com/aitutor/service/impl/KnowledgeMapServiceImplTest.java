@@ -22,6 +22,7 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
@@ -52,6 +53,22 @@ class KnowledgeMapServiceImplTest {
     }
 
     @Test
+    void duplicateNamesAcrossSubjectsDoNotResolveToAnArbitraryKnowledgePoint() {
+        KnowledgePoint javaPoint = point(1L, "队列");
+        KnowledgePoint mathPoint = point(2L, "队列");
+        mathPoint.setSubject("数学");
+        when(knowledgePointMapper.selectList(org.mockito.ArgumentMatchers.<LambdaQueryWrapper<KnowledgePoint>>any()))
+                .thenReturn(List.of(javaPoint, mathPoint));
+
+        var service = new KnowledgeMapServiceImpl(knowledgePointMapper, knowledgeMapDependencyMapper, learningRecordMapper);
+        KnowledgeMapContextVO context = service.resolve(7L, "队列");
+
+        assertNull(context.getKnowledgePointId());
+        assertNull(context.getSubject());
+        verifyNoInteractions(knowledgeMapDependencyMapper, learningRecordMapper);
+    }
+
+    @Test
     void resolvesOnlyUnmasteredDirectPrerequisites() {
         KnowledgePoint hashMap = point(10L, "HashMap");
         KnowledgePoint basicSyntax = point(1L, "基础语法");
@@ -60,8 +77,8 @@ class KnowledgeMapServiceImplTest {
         KnowledgeMapDependency collectionDependency = dependency(2L, 10L, "建立集合框架中的整体位置。");
         LearningRecord masteredCollection = learningRecord(2L, 85);
 
-        when(knowledgePointMapper.selectOne(org.mockito.ArgumentMatchers.<LambdaQueryWrapper<KnowledgePoint>>any()))
-                .thenReturn(hashMap);
+        when(knowledgePointMapper.selectList(org.mockito.ArgumentMatchers.<LambdaQueryWrapper<KnowledgePoint>>any()))
+                .thenReturn(List.of(hashMap));
         when(knowledgeMapDependencyMapper.selectList(
                 org.mockito.ArgumentMatchers.<LambdaQueryWrapper<KnowledgeMapDependency>>any()))
                 .thenReturn(List.of(basicDependency, collectionDependency));

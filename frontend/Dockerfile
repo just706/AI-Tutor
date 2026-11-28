@@ -10,6 +10,7 @@ RUN apk add --no-cache bash curl gettext
 COPY deploy/nginx/nginx.conf /etc/nginx/nginx.conf
 COPY deploy/nginx/templates/default.conf.template /etc/nginx/templates/default.conf.template
 COPY deploy/nginx/templates/bootstrap.conf.template /etc/nginx/templates/bootstrap.conf.template
+COPY deploy/nginx/templates/local.conf.template /etc/nginx/templates/local.conf.template
 COPY deploy/nginx/snippets /etc/nginx/snippets
 COPY deploy/nginx/entrypoint.sh /usr/local/bin/entrypoint.sh
 RUN chmod +x /usr/local/bin/entrypoint.sh

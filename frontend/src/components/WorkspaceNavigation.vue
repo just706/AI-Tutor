@@ -52,7 +52,7 @@
       v-if="featureFlags.demoEnabled"
       class="workspace-nav-item"
       :to="{ name: 'demoCatalog' }"
-      :class="{ active: route.name === 'gravityDemo' || route.name === 'linearDemo' || route.name === 'demoCatalog' }"
+      :class="{ active: route.name === 'gravityDemo' || route.name === 'linearDemo' || route.name === 'arrayDemo' || route.name === 'demoCatalog' }"
       @click="emit('navigate')"
     >
       <el-icon><Opportunity /></el-icon>
@@ -136,9 +136,9 @@ async function selectConversation(conversationId: number) {
 
 async function logout() {
   // 先离开演示页，允许其保存进度或让用户取消离开。
-  if (route.name === 'gravityDemo' || route.name === 'linearDemo') {
+  if (route.name === 'gravityDemo' || route.name === 'linearDemo' || route.name === 'arrayDemo') {
     await router.push({ name: 'chat' })
-    if (route.name === 'gravityDemo' || route.name === 'linearDemo') return
+    if (route.name === 'gravityDemo' || route.name === 'linearDemo' || route.name === 'arrayDemo') return
   }
   workspaceStore.reset()
   authStore.logout()

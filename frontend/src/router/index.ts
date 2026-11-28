@@ -48,6 +48,11 @@ const router = createRouter({
           component: () => import('../views/LinearFunctionView.vue')
         },
         {
+          path: 'demos/array-insertion',
+          name: 'arrayDemo',
+          component: () => import('../views/ArrayInsertionView.vue')
+        },
+        {
           path: 'dashboard',
           name: 'dashboard',
           component: () => import('../views/DashboardView.vue')
@@ -112,7 +117,7 @@ router.beforeEach(async (to) => {
   if (to.name === 'agent' && !appConfigStore.agentEnabled) {
     return '/chat'
   }
-  if ((to.name === 'gravityDemo' || to.name === 'linearDemo' || to.name === 'demoCatalog') && !appConfigStore.demoEnabled) {
+  if ((to.name === 'gravityDemo' || to.name === 'linearDemo' || to.name === 'arrayDemo' || to.name === 'demoCatalog') && !appConfigStore.demoEnabled) {
     return '/chat'
   }
 

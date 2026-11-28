@@ -1,0 +1,35 @@
+server {
+    listen 80 default_server;
+    server_name _;
+    root /usr/share/nginx/html;
+    client_max_body_size 8m;
+
+    location = /healthz {
+        access_log off;
+        return 200 "ok\n";
+    }
+
+    location ~ ^/api/auth/(login|register)$ {
+        limit_req zone=auth_limit burst=5 nodelay;
+        include /etc/nginx/snippets/api_proxy.conf;
+    }
+
+    location ~ ^/api/(tutor-agent|ai/rag)/chat/stream$ {
+        limit_req zone=chat_limit burst=10 nodelay;
+        include /etc/nginx/snippets/api_proxy.conf;
+    }
+
+    location /api/ {
+        include /etc/nginx/snippets/api_proxy.conf;
+    }
+
+    location /assets/ {
+        expires 1y;
+        add_header Cache-Control "public, immutable";
+        try_files $uri =404;
+    }
+
+    location / {
+        try_files $uri $uri/ /index.html;
+    }
+}

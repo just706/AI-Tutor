@@ -42,6 +42,10 @@
 
 阶段 3 已实现持久化练习、教学评价和针对性复习的证据闭环：近期错误会调整工程状态分，相同答案重复提交恢复原结果；学习分析页可生成、完成复习任务并分页查看完整历史。教学评价校验会话的知识点绑定。启动新后端前需执行 [stage22 学习证据迁移](docs/Database.md#已有库升级学习证据)、stage23 复习任务迁移和 stage24 教学绑定迁移；旧教学会话需重新开始才能评分。阶段 2 的备课内容质量问题仍保留，循序学习暂不用于提高掌握状态，详见 [开发进度](docs/Development.md#阶段-3让学习记录有依据)。
 
+互动演示已提供重力势能与一次函数课程、账户进度恢复和固定练习；默认关闭。启用前需先备份并执行 [stage25 迁移](docs/Database.md#已有库升级互动演示)，在启动后端的终端设置 `$env:APP_FEATURES_DEMO_ENABLED = 'true'`。它不会调用模型或改变掌握度；课程与更多学科的扩展计划见 [互动演示方案](docs/Interactive-Demo-Plan.md)。
+
+计算机基础入门目录可通过 [stage26](docs/Database.md#已有库扩展计算机基础目录) 加入数据结构、计算机网络和操作系统；它只增加知识点目录，不包含已审核教材或练习。跨学科教学项目及授权说明见 [参考清单](docs/Open-Education-References.md)。
+
 - 后端：Java 17、Spring Boot 3.3.5、MyBatis-Plus、MySQL。
 - 前端：Vue 3、TypeScript、Pinia、Vue Router、Element Plus、Vite。
 - 模型：通过 DeepSeek HTTP API 同步生成回答；教材问答可启用Python Agent编排，未使用LangChain/LangGraph、向量数据库或Multi-Agent运行时。

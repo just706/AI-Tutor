@@ -18,7 +18,8 @@ export interface GravityDemoState extends DemoStateBase {
   heightM: number
 }
 export interface LinearDemoState extends DemoStateBase { k: number; b: number }
-export type DemoState = GravityDemoState | LinearDemoState
+export interface ArrayDemoState extends DemoStateBase { insertIndex: number }
+export type DemoState = GravityDemoState | LinearDemoState | ArrayDemoState
 
 export interface DemoAttempt {
   questionId: string

@@ -16,5 +16,5 @@ COPY --from=build /workspace/target/ai-tutor-backend-0.0.1-SNAPSHOT.jar app.jar
 RUN mkdir -p /app/data/uploads && chown -R appuser:appuser /app/data
 USER appuser
 EXPOSE 8080
-ENV JAVA_OPTS="-Xms64m -Xmx512m -XX:MaxMetaspaceSize=256m"
+ENV JAVA_OPTS="-Xms64m -Xmx384m -XX:MaxMetaspaceSize=192m -XX:ReservedCodeCacheSize=64m -Xss512k"
 ENTRYPOINT ["sh", "-c", "exec java $JAVA_OPTS -jar /app/app.jar"]

@@ -5,6 +5,7 @@
     <template v-else-if="course">
     <header class="demo-header">
       <div class="demo-heading">
+        <RouterLink class="demo-back" :to="{ name: 'discover', query: { subject: presentation.subject } }">← 返回学习中心</RouterLink>
         <p class="demo-eyebrow">互动实验 · {{ presentation.subject }}</p>
         <h1>{{ course.title }}</h1>
         <p class="demo-intro">{{ course.summary }}</p>
@@ -88,6 +89,7 @@
           <div v-if="predictionConfirmed" class="guide-formula">{{ presentation.formula }}</div>
           <dl><div v-for="term in presentation.terms" :key="term.name"><dt>{{ term.name }}</dt><dd>{{ term.description }}</dd></div></dl>
           <p v-if="presentation.source" class="demo-footnote">参考资料：<a :href="presentation.source.url" target="_blank" rel="noopener noreferrer">{{ presentation.source.title }}</a></p>
+          <p v-if="slug === 'array-insertion'" class="demo-footnote"><RouterLink :to="{ name: 'discover', query: { subject: '数据结构', q: '数组与顺序存储' } }">继续学习相关知识点 →</RouterLink></p>
         </div>
         <p class="demo-footnote">进度与作答保存在当前账号中。演示结果不会改变知识点掌握度。</p>
       </aside>
@@ -98,13 +100,13 @@
 
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import { onBeforeRouteLeave } from 'vue-router'
+import { onBeforeRouteLeave, RouterLink } from 'vue-router'
 import { ApiError } from '../api/http'
 import { TOKEN_KEY } from '../api/http'
 import { getDemo, getDemoProgress, saveDemoProgress, submitDemoAttempt } from '../features/demos/api'
 import type { DemoAttempt, DemoCourse, DemoProgress, DemoState } from '../features/demos/types'
 import { demoRegistry } from '../features/demos/registry'
-const props = withDefaults(defineProps<{ slug?: 'gravity-energy' | 'linear-function' }>(), { slug: 'gravity-energy' })
+const props = withDefaults(defineProps<{ slug?: 'gravity-energy' | 'linear-function' | 'array-insertion' }>(), { slug: 'gravity-energy' })
 const slug = props.slug
 const presentation = demoRegistry[slug]
 
@@ -296,6 +298,7 @@ onBeforeUnmount(() => { disposed = true; clearTimeout(saveTimer); window.removeE
 .demo-eyebrow, .aside-kicker { margin: 0 0 8px; color: var(--color-primary); font-size: 13px; font-weight: 750; letter-spacing: .04em; }
 h1, h2, p { margin-top: 0; }
 .demo-heading h1 { margin-bottom: 8px; font-size: clamp(27px, 3vw, 36px); line-height: 1.2; }
+.demo-back { display: inline-block; margin-bottom: 18px; font-size: 13px; font-weight: 700; }
 .demo-intro, .section-description { margin-bottom: 0; color: var(--color-muted); line-height: 1.65; }
 .save-banner { display: flex; flex-wrap: wrap; gap: 12px; margin: 0 0 16px; color: var(--color-muted); font-size: 13px; }
 .save-banner button { border: 0; background: none; color: var(--color-primary); text-decoration: underline; cursor: pointer; }

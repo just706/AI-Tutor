@@ -53,13 +53,14 @@ public class KnowledgeMapServiceImpl implements KnowledgeMapService {
             return context;
         }
 
-        KnowledgePoint targetPoint = knowledgePointMapper.selectOne(new LambdaQueryWrapper<KnowledgePoint>()
+        List<KnowledgePoint> matches = knowledgePointMapper.selectList(new LambdaQueryWrapper<KnowledgePoint>()
                 .eq(KnowledgePoint::getName, topic.trim())
                 .orderByAsc(KnowledgePoint::getId)
-                .last("LIMIT 1"));
-        if (targetPoint == null) {
+                .last("LIMIT 2"));
+        if (matches.size() != 1) {
             return context;
         }
+        KnowledgePoint targetPoint = matches.get(0);
 
         context.setKnowledgePointId(targetPoint.getId());
         context.setTopic(targetPoint.getName());

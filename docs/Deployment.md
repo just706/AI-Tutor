@@ -59,7 +59,19 @@ find deploy -name '*.sh' -print0 | xargs -0 -n1 bash -n
 
 ### DNS 记录
 
-在域名平台添加：
+先确认域名实际由谁解析。阿里云 DNS 控制台若提示“未接入使用云解析 DNS，当前配置的解析记录不会生效”，说明域名的 NS 仍指向其他平台，例如 Cloudflare。此时在阿里云云解析里添加记录不会生效，应选择以下一种方式：
+
+- **保留现有 NS（推荐）**：继续在 Cloudflare 等实际 DNS 平台添加记录，避免影响旧网站。
+- **切换到阿里云 NS**：在域名注册商的 DNS 修改处改成 `dns25.hichina.com` 和 `dns26.hichina.com`，然后在阿里云云解析添加记录。切换会影响所有旧解析记录，需先完整备份。
+
+如果根域名还服务旧网站，建议给 AI Tutor 使用子域名，例如 `tutor.example.com`：
+
+| 类型 | 主机记录 | 记录值 | 用途 |
+| --- | --- | --- | --- |
+| A | `tutor` | 服务器公网 IP | AI Tutor 访问入口 |
+| A | `www.tutor` | 服务器公网 IP | 仅在 `.env` 设置 `WWW_DOMAIN=www.tutor.example.com` 时添加 |
+
+如果确认旧网站不再使用根域名，才改根记录：
 
 | 类型 | 主机记录 | 记录值 | 用途 |
 | --- | --- | --- | --- |
@@ -67,15 +79,69 @@ find deploy -name '*.sh' -print0 | xargs -0 -n1 bash -n
 | A | `www` | 服务器公网 IP | `www` 子域名访问 |
 | AAAA | `@` / `www` | 服务器 IPv6 地址 | 仅在有 IPv6 时添加 |
 
+使用 Cloudflare 时，证书申请完成前请把代理状态设为 **DNS only（灰云）**，避免 HTTP-01 验证被代理缓存影响。
+
+对应 `.env`：
+
+```text
+DOMAIN=tutor.example.com
+WWW_DOMAIN=
+CORS_ALLOWED_ORIGINS=https://tutor.example.com
+```
+
 初期 TTL 建议 600 秒。解析未生效前不要申请证书。
 
 验证解析：
 
 ```bash
-getent ahostsv4 example.com
+getent ahostsv4 tutor.example.com
 ```
 
 ## 服务器准备
+
+### 2 GB 内存服务器
+
+本项目已按 2 vCPU / 2 GB 内存的单机规格下调资源限制：MySQL 768 MB、Java 后端 512 MB、Nginx 128 MB、可选 Agent 384 MB。默认 Compose 不启动 Agent。
+
+即使下调后，2 GB 仍属于最低可用配置。阿里云控制台若提示内存优化，建议先启用 2 GB Swap：
+
+```bash
+sudo fallocate -l 2G /swapfile
+sudo chmod 600 /swapfile
+sudo mkswap /swapfile
+sudo swapon /swapfile
+echo '/swapfile none swap sw 0 0' | sudo tee -a /etc/fstab
+```
+
+验证：
+
+```bash
+free -h
+```
+
+如果后续出现 OOM、接口超时或上传失败，优先升级内存到 4 GB，而不是开放更多并发。
+
+### 仅内网/SSH 隧道测试
+
+在完成合规手续或切换部署区域之前，可以先用 `local` 模式部署到服务器，仅通过 SSH 隧道访问，不绑定公网域名、不申请证书、不开放 80/443：
+
+```text
+APP_ENV=local
+DEPLOY_MODE=local
+DOMAIN=localhost
+WWW_DOMAIN=
+CORS_ALLOWED_ORIGINS=http://localhost:8080
+```
+
+启动后在本机建立隧道：
+
+```bash
+ssh -L 8080:127.0.0.1:80 <user>@<server-ip>
+```
+
+然后访问 `http://localhost:8080`。此模式下不要运行 `obtain-cert.sh` 或 `smoke.sh`，云服务器安全组只需开放 SSH 端口。
+
+### 安装与配置
 
 安装 Docker 与 Docker Compose 后，在项目根目录执行：
 

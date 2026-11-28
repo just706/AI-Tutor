@@ -11,6 +11,7 @@
 | 模块 | 方法与路径 |
 | --- | --- |
 | 健康 | `GET /api/health`；`GET /api/health/db` |
+| 互动演示 | `GET /api/demos`；`GET /api/demos/{slug}`；`GET/PUT /api/demos/{slug}/progress`；`POST /api/demos/{slug}/attempts` |
 | 认证 | `POST /api/auth/register`；`POST /api/auth/login` |
 | 用户/档案 | `GET /api/users/me`；`GET /api/profile`；`PUT /api/profile` |
 | 会话 | `POST /api/conversations`；`GET /api/conversations`；`GET /api/conversations/{conversationId}`；`PUT /api/conversations/{conversationId}/documents`；`GET /api/conversations/{conversationId}/messages` |
@@ -155,3 +156,17 @@ Python在环回地址8091提供 `GET /health` 和 `POST /v1/runs`；前者无需
 `search.query`支持完整问题、空格关键词和问号／分号分隔的多问；返回最多4个相关候选，候选不保证含答案。Python内部结果增加可空`stop_reason`：`repeated_query`、`search_limit`、`read_limit`、`review_reserved`；Java映射为明确的600错误提示，公开成功响应字段不变。旧结果没有该字段时仍使用通用处理额度提示。
 
 完整请求示例、状态码、认证方式、回调信封和启动命令统一见 [Python Agent README](../agent-service/README.md)。网页接入已通过本地模型替身验收，真实模型内容及对照收益尚未验收。
+
+## 互动演示接口补充
+
+互动演示默认关闭，`APP_FEATURES_DEMO_ENABLED=true` 后启用，`GET /api/public/config` 返回 `demoEnabled`。以下接口均要求登录，并使用现有 `{code,message,data}` 响应；服务端开关关闭时返回业务码 403。当前提供 `gravity-energy` 和 `linear-function`，版本均为 `1.0.0`，内容与作答结果不改变知识点掌握度。
+
+| 方法与路径 | 行为 |
+| --- | --- |
+| `GET /api/demos?subject=physics` | 查询课程；学科筛选可省略 |
+| `GET /api/demos/{slug}` | 获取课程元数据和公开题目选项，不返回答案键 |
+| `GET /api/demos/{slug}/progress` | 读取当前用户的进度和已关联作答；首次读取 revision 为 0、state 为 null |
+| `PUT /api/demos/{slug}/progress` | 保存版本、revision 和受限状态；旧版本或并发更新返回业务码 409 |
+| `POST /api/demos/{slug}/attempts` | 提交固定题作答；相同用户与 requestId 的相同请求重放原结果，不同内容返回 409 |
+
+进度的 `state` 共用 `prediction`、`predictionConfirmed` 和 `activeAttemptRequestId`；重力课程另含 `heightM`（0–5），一次函数课程另含 `k` 和 `b`（均为 −3 至 3）。服务端仅接受对应课程的约定字段及范围；客户端不传用户 ID。作答提交包含 `contentVersion`、`questionId`、`answer` 和 UUID `requestId`；服务端验证所有权并保存结果。旧课程版本的状态保留且返回 409，不自动覆盖。

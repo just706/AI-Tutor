@@ -1,0 +1,1041 @@
+{
+  "checks": [
+    {
+      "name": "320px: workspace header reserves only necessary space",
+      "passed": true,
+      "detail": 52
+    },
+    {
+      "name": "320px: header actions fit inside panel",
+      "passed": true,
+      "detail": [
+        {
+          "text": "新建资料会话",
+          "left": 33,
+          "right": 156,
+          "inside": true
+        },
+        {
+          "text": "在主聊天继续",
+          "left": 164,
+          "right": 287,
+          "inside": true
+        }
+      ]
+    },
+    {
+      "name": "320px: no page or panel clipping",
+      "passed": true,
+      "detail": {
+        "textareaTop": 265,
+        "textareaBottom": 380,
+        "buttons": [
+          {
+            "text": "新建资料会话",
+            "left": 33,
+            "right": 156,
+            "inside": true
+          },
+          {
+            "text": "在主聊天继续",
+            "left": 164,
+            "right": 287,
+            "inside": true
+          }
+        ],
+        "topbarHeight": 52,
+        "panelOverflow": false,
+        "summaryOverflow": false,
+        "contentOverflow": false,
+        "panels": [
+          {
+            "name": "library-qa panel",
+            "overflow": false
+          },
+          {
+            "name": "library-sources panel",
+            "overflow": false
+          },
+          {
+            "name": "library-evidence panel",
+            "overflow": false
+          }
+        ],
+        "pageOverflow": false
+      }
+    },
+    {
+      "name": "320px: all library panels fit workspace",
+      "passed": true,
+      "detail": [
+        {
+          "name": "library-qa panel",
+          "overflow": false
+        },
+        {
+          "name": "library-sources panel",
+          "overflow": false
+        },
+        {
+          "name": "library-evidence panel",
+          "overflow": false
+        }
+      ]
+    },
+    {
+      "name": "320px: question composer visible in first viewport",
+      "passed": true,
+      "detail": 380
+    },
+    {
+      "name": "360px: workspace header reserves only necessary space",
+      "passed": true,
+      "detail": 52
+    },
+    {
+      "name": "360px: header actions fit inside panel",
+      "passed": true,
+      "detail": [
+        {
+          "text": "新建资料会话",
+          "left": 33,
+          "right": 176,
+          "inside": true
+        },
+        {
+          "text": "在主聊天继续",
+          "left": 184,
+          "right": 327,
+          "inside": true
+        }
+      ]
+    },
+    {
+      "name": "360px: no page or panel clipping",
+      "passed": true,
+      "detail": {
+        "textareaTop": 265,
+        "textareaBottom": 380,
+        "buttons": [
+          {
+            "text": "新建资料会话",
+            "left": 33,
+            "right": 176,
+            "inside": true
+          },
+          {
+            "text": "在主聊天继续",
+            "left": 184,
+            "right": 327,
+            "inside": true
+          }
+        ],
+        "topbarHeight": 52,
+        "panelOverflow": false,
+        "summaryOverflow": false,
+        "contentOverflow": false,
+        "panels": [
+          {
+            "name": "library-qa panel",
+            "overflow": false
+          },
+          {
+            "name": "library-sources panel",
+            "overflow": false
+          },
+          {
+            "name": "library-evidence panel",
+            "overflow": false
+          }
+        ],
+        "pageOverflow": false
+      }
+    },
+    {
+      "name": "360px: all library panels fit workspace",
+      "passed": true,
+      "detail": [
+        {
+          "name": "library-qa panel",
+          "overflow": false
+        },
+        {
+          "name": "library-sources panel",
+          "overflow": false
+        },
+        {
+          "name": "library-evidence panel",
+          "overflow": false
+        }
+      ]
+    },
+    {
+      "name": "360px: question composer visible in first viewport",
+      "passed": true,
+      "detail": 380
+    },
+    {
+      "name": "390px: workspace header reserves only necessary space",
+      "passed": true,
+      "detail": 52
+    },
+    {
+      "name": "390px: header actions fit inside panel",
+      "passed": true,
+      "detail": [
+        {
+          "text": "新建资料会话",
+          "left": 33,
+          "right": 191,
+          "inside": true
+        },
+        {
+          "text": "在主聊天继续",
+          "left": 199,
+          "right": 357,
+          "inside": true
+        }
+      ]
+    },
+    {
+      "name": "390px: no page or panel clipping",
+      "passed": true,
+      "detail": {
+        "textareaTop": 265,
+        "textareaBottom": 380,
+        "buttons": [
+          {
+            "text": "新建资料会话",
+            "left": 33,
+            "right": 191,
+            "inside": true
+          },
+          {
+            "text": "在主聊天继续",
+            "left": 199,
+            "right": 357,
+            "inside": true
+          }
+        ],
+        "topbarHeight": 52,
+        "panelOverflow": false,
+        "summaryOverflow": false,
+        "contentOverflow": false,
+        "panels": [
+          {
+            "name": "library-qa panel",
+            "overflow": false
+          },
+          {
+            "name": "library-sources panel",
+            "overflow": false
+          },
+          {
+            "name": "library-evidence panel",
+            "overflow": false
+          }
+        ],
+        "pageOverflow": false
+      }
+    },
+    {
+      "name": "390px: all library panels fit workspace",
+      "passed": true,
+      "detail": [
+        {
+          "name": "library-qa panel",
+          "overflow": false
+        },
+        {
+          "name": "library-sources panel",
+          "overflow": false
+        },
+        {
+          "name": "library-evidence panel",
+          "overflow": false
+        }
+      ]
+    },
+    {
+      "name": "390px: question composer visible in first viewport",
+      "passed": true,
+      "detail": 380
+    },
+    {
+      "name": "768px: workspace header reserves only necessary space",
+      "passed": true,
+      "detail": 52
+    },
+    {
+      "name": "768px: header actions fit inside panel",
+      "passed": true,
+      "detail": [
+        {
+          "text": "新建资料会话",
+          "left": 495,
+          "right": 611,
+          "inside": true
+        },
+        {
+          "text": "在主聊天继续",
+          "left": 619,
+          "right": 735,
+          "inside": true
+        }
+      ]
+    },
+    {
+      "name": "768px: no page or panel clipping",
+      "passed": true,
+      "detail": {
+        "textareaTop": 217,
+        "textareaBottom": 332,
+        "buttons": [
+          {
+            "text": "新建资料会话",
+            "left": 495,
+            "right": 611,
+            "inside": true
+          },
+          {
+            "text": "在主聊天继续",
+            "left": 619,
+            "right": 735,
+            "inside": true
+          }
+        ],
+        "topbarHeight": 52,
+        "panelOverflow": false,
+        "summaryOverflow": false,
+        "contentOverflow": false,
+        "panels": [
+          {
+            "name": "library-qa panel",
+            "overflow": false
+          },
+          {
+            "name": "library-sources panel",
+            "overflow": false
+          },
+          {
+            "name": "library-evidence panel",
+            "overflow": false
+          }
+        ],
+        "pageOverflow": false
+      }
+    },
+    {
+      "name": "768px: all library panels fit workspace",
+      "passed": true,
+      "detail": [
+        {
+          "name": "library-qa panel",
+          "overflow": false
+        },
+        {
+          "name": "library-sources panel",
+          "overflow": false
+        },
+        {
+          "name": "library-evidence panel",
+          "overflow": false
+        }
+      ]
+    },
+    {
+      "name": "768px: question composer visible in first viewport",
+      "passed": true,
+      "detail": 332
+    },
+    {
+      "name": "860px: workspace header reserves only necessary space",
+      "passed": true,
+      "detail": 52
+    },
+    {
+      "name": "860px: header actions fit inside panel",
+      "passed": true,
+      "detail": [
+        {
+          "text": "新建资料会话",
+          "left": 587,
+          "right": 703,
+          "inside": true
+        },
+        {
+          "text": "在主聊天继续",
+          "left": 711,
+          "right": 827,
+          "inside": true
+        }
+      ]
+    },
+    {
+      "name": "860px: no page or panel clipping",
+      "passed": true,
+      "detail": {
+        "textareaTop": 217,
+        "textareaBottom": 332,
+        "buttons": [
+          {
+            "text": "新建资料会话",
+            "left": 587,
+            "right": 703,
+            "inside": true
+          },
+          {
+            "text": "在主聊天继续",
+            "left": 711,
+            "right": 827,
+            "inside": true
+          }
+        ],
+        "topbarHeight": 52,
+        "panelOverflow": false,
+        "summaryOverflow": false,
+        "contentOverflow": false,
+        "panels": [
+          {
+            "name": "library-qa panel",
+            "overflow": false
+          },
+          {
+            "name": "library-sources panel",
+            "overflow": false
+          },
+          {
+            "name": "library-evidence panel",
+            "overflow": false
+          }
+        ],
+        "pageOverflow": false
+      }
+    },
+    {
+      "name": "860px: all library panels fit workspace",
+      "passed": true,
+      "detail": [
+        {
+          "name": "library-qa panel",
+          "overflow": false
+        },
+        {
+          "name": "library-sources panel",
+          "overflow": false
+        },
+        {
+          "name": "library-evidence panel",
+          "overflow": false
+        }
+      ]
+    },
+    {
+      "name": "860px: question composer visible in first viewport",
+      "passed": true,
+      "detail": 332
+    },
+    {
+      "name": "861px: workspace header reserves only necessary space",
+      "passed": true,
+      "detail": 0
+    },
+    {
+      "name": "861px: header actions fit inside panel",
+      "passed": true,
+      "detail": [
+        {
+          "text": "新建资料会话",
+          "left": 293,
+          "right": 531,
+          "inside": true
+        },
+        {
+          "text": "在主聊天继续",
+          "left": 293,
+          "right": 531,
+          "inside": true
+        }
+      ]
+    },
+    {
+      "name": "861px: no page or panel clipping",
+      "passed": true,
+      "detail": {
+        "textareaTop": 265,
+        "textareaBottom": 380,
+        "buttons": [
+          {
+            "text": "新建资料会话",
+            "left": 293,
+            "right": 531,
+            "inside": true
+          },
+          {
+            "text": "在主聊天继续",
+            "left": 293,
+            "right": 531,
+            "inside": true
+          }
+        ],
+        "topbarHeight": 0,
+        "panelOverflow": false,
+        "summaryOverflow": false,
+        "contentOverflow": false,
+        "panels": [
+          {
+            "name": "library-qa panel",
+            "overflow": false
+          },
+          {
+            "name": "library-sources panel",
+            "overflow": false
+          },
+          {
+            "name": "library-evidence panel",
+            "overflow": false
+          }
+        ],
+        "pageOverflow": false
+      }
+    },
+    {
+      "name": "861px: all library panels fit workspace",
+      "passed": true,
+      "detail": [
+        {
+          "name": "library-qa panel",
+          "overflow": false
+        },
+        {
+          "name": "library-sources panel",
+          "overflow": false
+        },
+        {
+          "name": "library-evidence panel",
+          "overflow": false
+        }
+      ]
+    },
+    {
+      "name": "861px: desktop navigation visible",
+      "passed": true
+    },
+    {
+      "name": "861px: mobile navigation trigger hidden",
+      "passed": true
+    },
+    {
+      "name": "1440px: workspace header reserves only necessary space",
+      "passed": true,
+      "detail": 0
+    },
+    {
+      "name": "1440px: header actions fit inside panel",
+      "passed": true,
+      "detail": [
+        {
+          "text": "新建资料会话",
+          "left": 439,
+          "right": 555,
+          "inside": true
+        },
+        {
+          "text": "在主聊天继续",
+          "left": 563,
+          "right": 679,
+          "inside": true
+        }
+      ]
+    },
+    {
+      "name": "1440px: no page or panel clipping",
+      "passed": true,
+      "detail": {
+        "textareaTop": 177,
+        "textareaBottom": 292,
+        "buttons": [
+          {
+            "text": "新建资料会话",
+            "left": 439,
+            "right": 555,
+            "inside": true
+          },
+          {
+            "text": "在主聊天继续",
+            "left": 563,
+            "right": 679,
+            "inside": true
+          }
+        ],
+        "topbarHeight": 0,
+        "panelOverflow": false,
+        "summaryOverflow": false,
+        "contentOverflow": false,
+        "panels": [
+          {
+            "name": "library-qa panel",
+            "overflow": false
+          },
+          {
+            "name": "library-sources panel",
+            "overflow": false
+          },
+          {
+            "name": "library-evidence panel",
+            "overflow": false
+          }
+        ],
+        "pageOverflow": false
+      }
+    },
+    {
+      "name": "1440px: all library panels fit workspace",
+      "passed": true,
+      "detail": [
+        {
+          "name": "library-qa panel",
+          "overflow": false
+        },
+        {
+          "name": "library-sources panel",
+          "overflow": false
+        },
+        {
+          "name": "library-evidence panel",
+          "overflow": false
+        }
+      ]
+    },
+    {
+      "name": "1440px: desktop navigation visible",
+      "passed": true
+    },
+    {
+      "name": "1440px: mobile navigation trigger hidden",
+      "passed": true
+    },
+    {
+      "name": "320px: long profile does not enlarge or crowd chat header",
+      "passed": true,
+      "detail": {
+        "headerHeight": 52,
+        "titleFits": true,
+        "buttonsFit": true,
+        "contentOverflow": false,
+        "remainingBottomSpace": 0
+      }
+    },
+    {
+      "name": "360px: long profile does not enlarge or crowd chat header",
+      "passed": true,
+      "detail": {
+        "headerHeight": 52,
+        "titleFits": true,
+        "buttonsFit": true,
+        "contentOverflow": false,
+        "remainingBottomSpace": 0
+      }
+    },
+    {
+      "name": "861px: long profile does not enlarge or crowd chat header",
+      "passed": true,
+      "detail": {
+        "headerHeight": 0,
+        "titleFits": true,
+        "buttonsFit": true,
+        "contentOverflow": false,
+        "remainingBottomSpace": 0
+      }
+    },
+    {
+      "name": "861px: chat uses all remaining content height",
+      "passed": true,
+      "detail": {
+        "headerHeight": 0,
+        "titleFits": true,
+        "buttonsFit": true,
+        "contentOverflow": false,
+        "remainingBottomSpace": 0
+      }
+    },
+    {
+      "name": "1440px: long profile does not enlarge or crowd chat header",
+      "passed": true,
+      "detail": {
+        "headerHeight": 0,
+        "titleFits": true,
+        "buttonsFit": true,
+        "contentOverflow": false,
+        "remainingBottomSpace": 0
+      }
+    },
+    {
+      "name": "1440px: chat uses all remaining content height",
+      "passed": true,
+      "detail": {
+        "headerHeight": 0,
+        "titleFits": true,
+        "buttonsFit": true,
+        "contentOverflow": false,
+        "remainingBottomSpace": 0
+      }
+    },
+    {
+      "name": "mobile navigation trigger available",
+      "passed": true
+    },
+    {
+      "name": "all eight recent conversations reachable",
+      "passed": true
+    },
+    {
+      "name": "Escape closes navigation and restores focus",
+      "passed": true
+    },
+    {
+      "name": "resizing to desktop closes drawer",
+      "passed": true
+    },
+    {
+      "name": "selecting conversation closes drawer and keeps conversation",
+      "passed": true
+    },
+    {
+      "name": "same-route navigation closes drawer",
+      "passed": true
+    },
+    {
+      "name": "new session clears selected conversation",
+      "passed": true
+    },
+    {
+      "name": "profile remains reachable",
+      "passed": true
+    },
+    {
+      "name": "logout clears authentication",
+      "passed": true
+    },
+    {
+      "name": "no unexpected API or external requests",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "name": "no page script errors",
+      "passed": true,
+      "detail": []
+    }
+  ],
+  "measurements": [
+    {
+      "width": 320,
+      "textareaTop": 265,
+      "textareaBottom": 380,
+      "buttons": [
+        {
+          "text": "新建资料会话",
+          "left": 33,
+          "right": 156,
+          "inside": true
+        },
+        {
+          "text": "在主聊天继续",
+          "left": 164,
+          "right": 287,
+          "inside": true
+        }
+      ],
+      "topbarHeight": 52,
+      "panelOverflow": false,
+      "summaryOverflow": false,
+      "contentOverflow": false,
+      "panels": [
+        {
+          "name": "library-qa panel",
+          "overflow": false
+        },
+        {
+          "name": "library-sources panel",
+          "overflow": false
+        },
+        {
+          "name": "library-evidence panel",
+          "overflow": false
+        }
+      ],
+      "pageOverflow": false
+    },
+    {
+      "width": 360,
+      "textareaTop": 265,
+      "textareaBottom": 380,
+      "buttons": [
+        {
+          "text": "新建资料会话",
+          "left": 33,
+          "right": 176,
+          "inside": true
+        },
+        {
+          "text": "在主聊天继续",
+          "left": 184,
+          "right": 327,
+          "inside": true
+        }
+      ],
+      "topbarHeight": 52,
+      "panelOverflow": false,
+      "summaryOverflow": false,
+      "contentOverflow": false,
+      "panels": [
+        {
+          "name": "library-qa panel",
+          "overflow": false
+        },
+        {
+          "name": "library-sources panel",
+          "overflow": false
+        },
+        {
+          "name": "library-evidence panel",
+          "overflow": false
+        }
+      ],
+      "pageOverflow": false
+    },
+    {
+      "width": 390,
+      "textareaTop": 265,
+      "textareaBottom": 380,
+      "buttons": [
+        {
+          "text": "新建资料会话",
+          "left": 33,
+          "right": 191,
+          "inside": true
+        },
+        {
+          "text": "在主聊天继续",
+          "left": 199,
+          "right": 357,
+          "inside": true
+        }
+      ],
+      "topbarHeight": 52,
+      "panelOverflow": false,
+      "summaryOverflow": false,
+      "contentOverflow": false,
+      "panels": [
+        {
+          "name": "library-qa panel",
+          "overflow": false
+        },
+        {
+          "name": "library-sources panel",
+          "overflow": false
+        },
+        {
+          "name": "library-evidence panel",
+          "overflow": false
+        }
+      ],
+      "pageOverflow": false
+    },
+    {
+      "width": 768,
+      "textareaTop": 217,
+      "textareaBottom": 332,
+      "buttons": [
+        {
+          "text": "新建资料会话",
+          "left": 495,
+          "right": 611,
+          "inside": true
+        },
+        {
+          "text": "在主聊天继续",
+          "left": 619,
+          "right": 735,
+          "inside": true
+        }
+      ],
+      "topbarHeight": 52,
+      "panelOverflow": false,
+      "summaryOverflow": false,
+      "contentOverflow": false,
+      "panels": [
+        {
+          "name": "library-qa panel",
+          "overflow": false
+        },
+        {
+          "name": "library-sources panel",
+          "overflow": false
+        },
+        {
+          "name": "library-evidence panel",
+          "overflow": false
+        }
+      ],
+      "pageOverflow": false
+    },
+    {
+      "width": 860,
+      "textareaTop": 217,
+      "textareaBottom": 332,
+      "buttons": [
+        {
+          "text": "新建资料会话",
+          "left": 587,
+          "right": 703,
+          "inside": true
+        },
+        {
+          "text": "在主聊天继续",
+          "left": 711,
+          "right": 827,
+          "inside": true
+        }
+      ],
+      "topbarHeight": 52,
+      "panelOverflow": false,
+      "summaryOverflow": false,
+      "contentOverflow": false,
+      "panels": [
+        {
+          "name": "library-qa panel",
+          "overflow": false
+        },
+        {
+          "name": "library-sources panel",
+          "overflow": false
+        },
+        {
+          "name": "library-evidence panel",
+          "overflow": false
+        }
+      ],
+      "pageOverflow": false
+    },
+    {
+      "width": 861,
+      "textareaTop": 265,
+      "textareaBottom": 380,
+      "buttons": [
+        {
+          "text": "新建资料会话",
+          "left": 293,
+          "right": 531,
+          "inside": true
+        },
+        {
+          "text": "在主聊天继续",
+          "left": 293,
+          "right": 531,
+          "inside": true
+        }
+      ],
+      "topbarHeight": 0,
+      "panelOverflow": false,
+      "summaryOverflow": false,
+      "contentOverflow": false,
+      "panels": [
+        {
+          "name": "library-qa panel",
+          "overflow": false
+        },
+        {
+          "name": "library-sources panel",
+          "overflow": false
+        },
+        {
+          "name": "library-evidence panel",
+          "overflow": false
+        }
+      ],
+      "pageOverflow": false
+    },
+    {
+      "width": 1440,
+      "textareaTop": 177,
+      "textareaBottom": 292,
+      "buttons": [
+        {
+          "text": "新建资料会话",
+          "left": 439,
+          "right": 555,
+          "inside": true
+        },
+        {
+          "text": "在主聊天继续",
+          "left": 563,
+          "right": 679,
+          "inside": true
+        }
+      ],
+      "topbarHeight": 0,
+      "panelOverflow": false,
+      "summaryOverflow": false,
+      "contentOverflow": false,
+      "panels": [
+        {
+          "name": "library-qa panel",
+          "overflow": false
+        },
+        {
+          "name": "library-sources panel",
+          "overflow": false
+        },
+        {
+          "name": "library-evidence panel",
+          "overflow": false
+        }
+      ],
+      "pageOverflow": false
+    },
+    {
+      "page": "chat",
+      "width": 320,
+      "longDirection": true,
+      "headerHeight": 52,
+      "titleFits": true,
+      "buttonsFit": true,
+      "contentOverflow": false,
+      "remainingBottomSpace": 0
+    },
+    {
+      "page": "chat",
+      "width": 360,
+      "longDirection": true,
+      "headerHeight": 52,
+      "titleFits": true,
+      "buttonsFit": true,
+      "contentOverflow": false,
+      "remainingBottomSpace": 0
+    },
+    {
+      "page": "chat",
+      "width": 861,
+      "longDirection": true,
+      "headerHeight": 0,
+      "titleFits": true,
+      "buttonsFit": true,
+      "contentOverflow": false,
+      "remainingBottomSpace": 0
+    },
+    {
+      "page": "chat",
+      "width": 1440,
+      "longDirection": true,
+      "headerHeight": 0,
+      "titleFits": true,
+      "buttonsFit": true,
+      "contentOverflow": false,
+      "remainingBottomSpace": 0
+    }
+  ],
+  "unexpected": [],
+  "errors": []
+}

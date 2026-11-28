@@ -38,5 +38,19 @@ export const demoRegistry: Record<string, DemoPresentation> = {
     defaultParameters: () => ({ k: 1, b: 0 }),
     parametersFromState: state => ({ k: state && 'k' in state ? state.k : 1, b: state && 'b' in state ? state.b : 0 }),
     stateFromParameters: (base, p) => ({ ...base, k: p.k, b: p.b })
+  },
+  'array-insertion': {
+    subject: '数据结构', meta: ['初始长度 4', '假设容量充足', '索引从 0 开始'],
+    predictionTitle: '插入位置从索引 3 移到索引 1，要移动的原有元素数量会怎样？',
+    predictionHint: '将插入索引从 3 调到 1，比较需要向右移动的元素数量。',
+    experimentTitle: '选择位置，观察移动', experimentDescription: '使用滑块选择插入索引，观察新元素和原有元素的位置。',
+    guideTitle: '靠前插入，需要移动更多元素', guideBefore: '假设数组容量充足，先预测插入位置改变会如何影响移动数量。',
+    guideAfter: '插入索引及其后面的原有元素依次右移一格；末尾插入无需移动原有元素。这里不考虑扩容。', formula: '移动数量 = 4 − 插入索引',
+    source: { title: 'Open Data Structures：ArrayStack', url: 'https://opendatastructures.org/ods-java/2_1_ArrayStack_Fast_Stack_O.html' },
+    terms: [{ name: '索引', description: '从 0 开始的位置编号' }, { name: '容量', description: '本演示假设有足够空间，不展示扩容' }],
+    experiment: defineAsyncComponent(() => import('./scenes/array-insertion/ArrayExperiment.vue')),
+    defaultParameters: () => ({ insertIndex: 3 }),
+    parametersFromState: state => ({ insertIndex: state && 'insertIndex' in state ? state.insertIndex : 3 }),
+    stateFromParameters: (base, p) => ({ ...base, insertIndex: p.insertIndex })
   }
 }

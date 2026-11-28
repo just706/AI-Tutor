@@ -16,6 +16,7 @@ env_value() {
 }
 
 DOMAIN="$(env_value DOMAIN)"
+WWW_DOMAIN="$(env_value WWW_DOMAIN)"
 EMAIL="$(env_value CERTBOT_EMAIL)"
 
 if [[ -z "$DOMAIN" || -z "$EMAIL" ]]; then
@@ -27,12 +28,17 @@ if [[ "$DOMAIN" == "example.com" || "$DOMAIN" == REPLACE_ME* ]]; then
   exit 1
 fi
 
+DOMAIN_ARGS=(-d "$DOMAIN")
+if [[ -n "$WWW_DOMAIN" && "$WWW_DOMAIN" != "$DOMAIN" ]]; then
+  DOMAIN_ARGS+=(-d "$WWW_DOMAIN")
+fi
+
 docker compose --profile certbot run --rm certbot certonly \
   --webroot -w /var/www/certbot \
   --email "$EMAIL" \
   --agree-tos \
   --no-eff-email \
   --rsa-key-size 4096 \
-  -d "$DOMAIN" -d "www.$DOMAIN"
+  "${DOMAIN_ARGS[@]}"
 
 docker compose restart web

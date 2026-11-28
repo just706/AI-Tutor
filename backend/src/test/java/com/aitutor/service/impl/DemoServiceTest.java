@@ -45,12 +45,25 @@ class DemoServiceTest {
 
     @Test void mathCourseIsListedSeparatelyAndDoesNotExposeItsAnswer() {
         flags.getFeatures().setDemoEnabled(true);
-        assertEquals(2, service.list(null).size());
+        assertEquals(3, service.list(null).size());
         assertEquals("linear-function", service.list("math").get(0).slug());
         JsonNode course = mapper.valueToTree(service.detail("linear-function"));
         assertEquals("linear-evaluate", course.path("question").path("id").asText());
         assertFalse(course.toString().contains("correct"));
         assertFalse(course.toString().contains("explanation"));
+    }
+
+    @Test void arrayInsertionValidatesIndexAndGradesShiftCount() throws Exception {
+        flags.getFeatures().setDemoEnabled(true);
+        assertEquals("array-insertion", service.list("computer-science").get(0).slug());
+        DemoService.validateState("array-insertion", json("{\"prediction\":\"increase\",\"predictionConfirmed\":true,\"insertIndex\":0,\"activeAttemptRequestId\":null}"));
+        DemoService.validateState("array-insertion", json("{\"prediction\":\"increase\",\"predictionConfirmed\":true,\"insertIndex\":4,\"activeAttemptRequestId\":null}"));
+        for (String index : new String[] {"-1", "5", "1.5"}) {
+            JsonNode bad = json("{\"prediction\":\"increase\",\"predictionConfirmed\":true,\"insertIndex\":" + index + ",\"activeAttemptRequestId\":null}");
+            assertEquals(400, assertThrows(BusinessException.class, () -> DemoService.validateState("array-insertion", bad)).getCode());
+        }
+        JsonNode answer = json("{\"contentVersion\":\"1.0.0\",\"questionId\":\"array-shift-count\",\"answer\":\"3\",\"requestId\":\"d8bc4b25-e299-46be-89aa-cbb7278dab1b\"}");
+        assertTrue(service.attempt("array-insertion", answer).correct());
     }
 
     @Test void mathCourseRejectsOutOfRangeAndOtherCourseState() throws Exception {

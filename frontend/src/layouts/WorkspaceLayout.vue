@@ -71,6 +71,7 @@ const routeTitles: Record<string, string> = {
   discover: '学习中心',
   gravityDemo: '互动演示',
   linearDemo: '互动演示',
+  arrayDemo: '互动演示',
   demoCatalog: '互动演示',
   chat: 'AI Chat',
   learn: '学习路径详情',

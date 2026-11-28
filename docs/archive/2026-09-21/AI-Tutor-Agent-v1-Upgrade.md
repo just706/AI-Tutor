@@ -652,7 +652,7 @@ DEEPSEEK_API_KEY=your_deepseek_api_key
 启动：
 
 ```powershell
-cd D:\AI-Tutor\backend
+ cd D:\AI-Tutor\backend
 .\run.cmd
 ```
 
