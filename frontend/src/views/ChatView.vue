@@ -1,20 +1,7 @@
 <template>
   <div class="chat-workbench">
     <section class="chat-main panel">
-      <header class="chat-main-head">
-        <div>
-          <p class="eyebrow">{{ currentModeLabel }}</p>
-          <h2>{{ currentChatTitle }}</h2>
-          <div class="chat-topic-strip">
-            <el-tag v-if="activeTopicLabel" effect="plain">{{ activeTopicLabel }}</el-tag>
-            <el-tag v-if="workspaceStore.activeLearningSession?.teachingStrategy" effect="plain">
-              {{ strategyLabel(workspaceStore.activeLearningSession.teachingStrategy) }}
-            </el-tag>
-            <el-tag v-if="workspaceStore.activeLearningSession" :type="learningSessionStatusTag(workspaceStore.activeLearningSession.status)" effect="dark">
-              {{ learningSessionStatusLabel(workspaceStore.activeLearningSession.status) }}
-            </el-tag>
-          </div>
-        </div>
+      <header class="chat-main-head" aria-label="会话操作">
         <div class="chat-head-actions">
           <el-tooltip :content="historySearchOpen ? '关闭记录搜索' : '查找聊天记录'" placement="bottom">
             <el-button
@@ -201,6 +188,10 @@
               <strong>{{ workspaceStore.activeLearningSession.topic || activeTopicLabel || '当前主题' }}</strong>
             </div>
             <div class="inspector-block">
+              <span>学习状态</span>
+              <el-tag :type="learningSessionStatusTag(workspaceStore.activeLearningSession.status)" effect="dark">{{ learningSessionStatusLabel(workspaceStore.activeLearningSession.status) }}</el-tag>
+            </div>
+            <div class="inspector-block">
               <span>Strategy</span>
               <el-tag effect="plain">{{ strategyLabel(workspaceStore.activeLearningSession.teachingStrategy || 'concept_first') }}</el-tag>
             </div>
@@ -361,7 +352,6 @@ import type {
   LearningSessionStatus,
   TutorAction
 } from '../types/domain'
-import { modeLabel } from '../utils/format'
 import { renderMarkdown } from '../utils/markdown'
 import MessageStreamStatus from '../components/MessageStreamStatus.vue'
 import RagSources from '../components/RagSources.vue'
@@ -414,7 +404,6 @@ const quickPromptActions = [
   { label: '总结一下', prompt: '请总结一下当前知识点和下一步。' }
 ]
 
-const currentModeLabel = computed(() => modeLabel(workspaceStore.currentConversation?.mode || 'chat'))
 const isRagConversation = computed(() => workspaceStore.currentConversation?.mode === 'rag')
 const learningFlow = computed(() => workspaceStore.activeLearningSession?.flow)
 const flowStageLabel = computed(() => learningFlow.value ? ({CLARIFYING:'确认主题', DIAGNOSING:'诊断理解',
@@ -425,12 +414,6 @@ const unavailableTextbooks = computed(() => !sourcesLoading.value && (workspaceS
   .some(id => !documents.value.some(document => document.id === id && document.processStatus === 'completed')))
 const flowBusy = computed(() => workspaceStore.sending || workspaceStore.loadingMessages || workspaceStore.savingDocuments
   || (isRagConversation.value && (sourcesLoading.value || unavailableTextbooks.value || !workspaceStore.currentConversation?.documentIds.length)))
-const currentChatTitle = computed(() => {
-  if (workspaceStore.currentConversation?.title) {
-    return workspaceStore.currentConversation.title
-  }
-  return workspaceStore.draftConversation ? '输入第一句话后自动命名' : 'AI 学习问答'
-})
 const activeTopicLabel = computed(() =>
   workspaceStore.activeLearningSession?.topic
     || workspaceStore.currentConversation?.title

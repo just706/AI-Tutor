@@ -698,22 +698,8 @@ button {
 .chat-main-head {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 18px 20px;
-  border-bottom: 1px solid var(--color-border);
-}
-
-.chat-main-head h2 {
-  margin: 0;
-  font-size: 20px;
-}
-
-.chat-topic-strip {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin-top: 8px;
+  justify-content: flex-end;
+  padding: 0 0 8px;
 }
 
 .chat-head-actions {
