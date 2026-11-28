@@ -40,10 +40,10 @@ async function load() {
 onMounted(load)
 </script>
 <style scoped>
-.demo-catalog { width: min(1100px,100%); margin: auto; padding: 36px clamp(16px,3vw,36px); }
+.demo-catalog { width: min(1280px,100%); margin: auto; padding: 6px 0 40px; }
 header p { color: var(--color-primary); font-weight: 700; } header h1 { font-size: 32px; margin: 8px 0; } header span { color: var(--color-muted); }
 .course-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,280px),1fr)); gap: 20px; margin-top: 28px; }
-.course-card { border: 1px solid var(--color-border); background: var(--color-surface); border-radius: 10px; padding: 24px; box-shadow: var(--shadow-soft); }
+.course-card { border: 1px solid var(--color-border); background: var(--color-surface); border-radius: var(--panel-radius); padding: var(--panel-padding); box-shadow: var(--shadow-soft); }
 .course-card h2 { font-size: 21px; } .course-card p { color: var(--color-muted); line-height: 1.7; min-height: 3em; }
 .course-card a, .notice button { color: var(--color-primary); font-weight: 700; } .badge { color: var(--color-primary); font-size: 13px; }
 .notice { margin-top: 24px; } .notice button { background: none; border: 0; text-decoration: underline; cursor: pointer; }

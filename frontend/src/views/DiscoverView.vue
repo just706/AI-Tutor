@@ -187,7 +187,7 @@ onBeforeUnmount(() => { disposed = true; knowledgeRequest++; demoRequest++; wind
 </script>
 
 <style scoped>
-.discover-page { width: min(1360px, 100%); margin: 0 auto; padding: 30px clamp(18px, 3vw, 40px) 64px; }
+.discover-page { width: min(1280px, 100%); margin: 0 auto; padding: 6px 0 40px; }
 .intro { position: relative; overflow: hidden; min-height: 238px; display: flex; align-items: center; justify-content: space-between; padding: 32px clamp(24px, 4vw, 52px); border: 1px solid var(--color-border); border-radius: 18px; background: linear-gradient(120deg, var(--color-surface) 45%, var(--color-primary-soft)); box-shadow: var(--shadow-soft); }
 .intro-copy { position: relative; z-index: 1; width: min(650px, 100%); }
 .eyebrow { margin: 0 0 8px; color: var(--color-primary); font-size: 11px; font-weight: 800; letter-spacing: .13em; }
@@ -221,6 +221,6 @@ onBeforeUnmount(() => { disposed = true; knowledgeRequest++; demoRequest++; wind
 button:focus-visible, a:focus-visible { outline: 3px solid var(--color-accent); outline-offset: 3px; }
 .design-credit { margin: 40px 0 0; color: var(--color-muted); font-size: 12px; line-height: 1.6; }.design-credit a { color: inherit; text-decoration: underline; }
 @media (max-width: 1050px) { .intro-art { right: 20px; opacity: .45; }.intro-copy { width: min(570px, 75%); } }
-@media (max-width: 700px) { .discover-page { padding: 20px 16px 48px; }.intro { min-height: 0; padding: 27px 23px; }.intro-copy { width: 100%; }.intro-art { display: none; }.browse-section { margin-top: 30px; }.browse-layout { grid-template-columns: 1fr; gap: 22px; }.subject-nav { flex-direction: row; flex-wrap: wrap; gap: 6px; padding: 0 0 14px; border-right: 0; border-bottom: 1px solid var(--color-border); }.subject-nav button { min-height: 40px; padding: 8px 13px; }.card-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr)); }.learning-card { min-height: 180px; } }
+@media (max-width: 700px) { .discover-page { padding: 0 0 32px; }.intro { min-height: 0; padding: 27px 23px; }.intro-copy { width: 100%; }.intro-art { display: none; }.browse-section { margin-top: 30px; }.browse-layout { grid-template-columns: 1fr; gap: 22px; }.subject-nav { flex-direction: row; flex-wrap: wrap; gap: 6px; padding: 0 0 14px; border-right: 0; border-bottom: 1px solid var(--color-border); }.subject-nav button { min-height: 40px; padding: 8px 13px; }.card-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr)); }.learning-card { min-height: 180px; } }
 @media (prefers-reduced-motion: reduce) { .learning-card { transition: none; }.learning-card:hover { transform: none; } }
 </style>

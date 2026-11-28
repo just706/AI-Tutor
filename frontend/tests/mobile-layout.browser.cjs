@@ -45,7 +45,8 @@ async function main() {
       const endpoint = url.pathname.replace(/^\/api/, '')
       let data
       if (request.method() === 'GET') {
-        if (endpoint === '/users/me') data = { id: 7, username: 'layout-tester', role: 'student' }
+        if (endpoint === '/public/config') data = { demoEnabled: false }
+        else if (endpoint === '/users/me') data = { id: 7, username: 'layout-tester', role: 'student' }
         else if (endpoint === '/profile') data = showLongDirection
           ? { learningDirection: 'Java、数学与物理的跨学科学习和长期复习计划' } : null
         else if (endpoint === '/conversations') data = conversations
