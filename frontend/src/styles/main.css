@@ -148,7 +148,7 @@ button {
   min-height: 0;
   flex-direction: column;
   border-right: 1px solid var(--color-border);
-  background: #f4f7fb;
+  background: #f7faf8;
 }
 
 .brand-block {
@@ -164,9 +164,9 @@ button {
   height: 34px;
   flex: 0 0 auto;
   place-items: center;
-  border-radius: 7px;
+  border-radius: 10px;
   color: #ffffff;
-  background: var(--color-primary);
+  background: linear-gradient(145deg, #278677, #176257);
   font-size: 13px;
   font-weight: 800;
 }
@@ -207,7 +207,7 @@ button {
   min-height: 42px;
   padding: 0 12px;
   border: 1px solid transparent;
-  border-radius: 6px;
+  border-radius: 10px;
   color: #263649;
   background: transparent;
   font-size: 14px;
@@ -215,7 +215,7 @@ button {
 }
 
 .workspace-nav-item:hover {
-  border-color: #c8d8e7;
+  border-color: #d6e6df;
   background: #ffffff;
 }
 
@@ -223,7 +223,14 @@ button {
   border-left: 3px solid var(--color-primary);
   color: var(--color-primary);
   background: #ffffff;
+  box-shadow: 0 3px 12px rgba(30, 65, 58, .06);
   font-weight: 700;
+}
+
+.workspace-nav-item:focus-visible,
+.sidebar-conversation-item:focus-visible {
+  outline: 3px solid var(--color-primary);
+  outline-offset: 2px;
 }
 
 .workspace-nav-item.soft {
@@ -693,6 +700,8 @@ button {
 
 .chat-main {
   padding: 0;
+  border-radius: 18px;
+  box-shadow: 0 10px 32px rgba(30, 65, 58, .06);
 }
 
 .chat-main-head {
@@ -1104,6 +1113,8 @@ button {
 
 .empty-chat p {
   margin: 0;
+  max-width: 440px;
+  line-height: 1.7;
 }
 
 .message {
@@ -1125,8 +1136,9 @@ button {
   max-width: min(860px, 88%);
   padding: 13px 15px;
   border: 1px solid var(--color-border);
-  border-radius: var(--radius);
+  border-radius: 16px 16px 16px 5px;
   background: var(--color-surface);
+  box-shadow: 0 3px 12px rgba(30, 65, 58, .04);
   line-height: 1.65;
   white-space: pre-wrap;
 }
@@ -1135,6 +1147,7 @@ button {
   border-color: var(--color-primary);
   color: #ffffff;
   background: var(--color-primary);
+  border-radius: 16px 16px 5px 16px;
 }
 
 .message.search-match .message-bubble {
@@ -1206,7 +1219,16 @@ button {
   gap: 12px;
   padding: 16px 20px 20px;
   border-top: 1px solid var(--color-border);
-  background: var(--color-surface);
+  background: #fbfdfc;
+}
+
+.composer .el-textarea__inner {
+  border-radius: 12px;
+  box-shadow: 0 0 0 1px var(--color-border) inset;
+}
+
+.composer .el-textarea__inner:focus {
+  box-shadow: 0 0 0 2px var(--color-primary) inset;
 }
 
 .context-block {
@@ -1279,6 +1301,8 @@ button {
 .records-panel,
 .practice-side {
   min-height: 0;
+  border-radius: 18px;
+  box-shadow: 0 5px 20px rgba(30, 65, 58, .05);
 }
 
 .knowledge-tree {
@@ -1286,7 +1310,7 @@ button {
   margin-top: 12px;
   overflow: auto;
   border: 1px solid #e5edf4;
-  border-radius: var(--radius);
+  border-radius: 12px;
   padding: 8px;
   background: var(--color-surface-soft);
 }
@@ -1296,9 +1320,9 @@ button {
   gap: 8px;
   margin: 12px 0;
   padding: 12px;
-  border: 1px solid #d8e3ec;
-  border-radius: var(--radius);
-  background: #fbfdff;
+  border: 1px solid #dbe8e5;
+  border-radius: 12px;
+  background: #f8fcfa;
 }
 
 .topic-search-box .el-button {
@@ -1511,6 +1535,15 @@ button {
 .library-evidence {
   min-height: 0;
   overflow: auto;
+  border-radius: 18px;
+  box-shadow: 0 5px 20px rgba(30, 65, 58, .05);
+}
+
+.library-qa .section-head,
+.library-sources .section-head,
+.library-evidence > .section-head {
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--color-border);
 }
 
 .source-summary {
@@ -1552,14 +1585,21 @@ button {
 .source-card {
   display: grid;
   gap: 8px;
-  padding: 12px 0;
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  background: var(--color-surface);
 }
 
 .source-card.active {
-  padding: 12px;
-  border: 1px solid #c3ded9;
-  border-radius: var(--radius);
+  border-color: #9bcfc0;
   background: var(--color-primary-soft);
+}
+
+.source-card:focus-within {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
 }
 
 .source-card .el-checkbox {
@@ -1607,7 +1647,10 @@ button {
   align-items: center;
   justify-content: space-between;
   gap: 24px;
-  padding: 22px;
+  padding: clamp(22px, 3vw, 32px);
+  border-color: #dbe8e5;
+  border-radius: 20px;
+  background: radial-gradient(circle at 90% 10%, #d6eee7, transparent 38%), linear-gradient(120deg, #fffefb 38%, #edf7f2);
 }
 
 .analysis-hero p {
@@ -1623,9 +1666,11 @@ button {
 }
 
 .analysis-metrics div {
-  padding: 12px;
-  border-radius: var(--radius);
-  background: var(--color-surface-soft);
+  min-width: 0;
+  padding: 14px;
+  border: 1px solid #dbe8e5;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, .85);
 }
 
 .analysis-metrics strong {
@@ -1636,6 +1681,7 @@ button {
 
 .evaluation-panel {
   margin-bottom: 18px;
+  padding: var(--panel-padding);
 }
 
 .evaluation-metrics {
@@ -1648,7 +1694,7 @@ button {
   min-height: 112px;
   padding: 12px;
   border: 1px solid var(--color-border);
-  border-radius: var(--radius);
+  border-radius: 12px;
   background: var(--color-surface-soft);
 }
 
@@ -1797,6 +1843,21 @@ button {
   gap: 18px;
 }
 
+.profile-editor,
+.profile-side {
+  border-radius: 18px;
+  box-shadow: 0 5px 20px rgba(30, 65, 58, .05);
+}
+
+.profile-side {
+  background: linear-gradient(150deg, #fff 45%, #edf7f2);
+}
+
+.profile-editor .section-head {
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--color-border);
+}
+
 .memory-section {
   display: grid;
   gap: 12px;
@@ -1829,7 +1890,7 @@ button {
   gap: 7px;
   padding: 11px;
   border: 1px solid #dbe8e3;
-  border-radius: 6px;
+  border-radius: 12px;
   background: #fbfefd;
 }
 

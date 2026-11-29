@@ -138,6 +138,7 @@
         <el-input
           v-model="draft"
           type="textarea"
+          aria-label="输入消息"
           resize="none"
           :autosize="{ minRows: 2, maxRows: 5 }"
           placeholder="问一个问题，或让 AI Tutor 继续解释当前知识点..."

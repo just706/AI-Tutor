@@ -47,7 +47,7 @@
             <p class="eyebrow">Long-term Memory</p>
             <h3>长期学习记忆</h3>
           </div>
-          <el-button :icon="Refresh" circle :loading="loadingMemories" @click="loadMemories" />
+          <el-button aria-label="刷新长期学习记忆" :icon="Refresh" circle :loading="loadingMemories" @click="loadMemories" />
         </div>
         <el-empty v-if="!loadingMemories && memories.length === 0" description="暂无长期记忆" :image-size="54" />
         <div v-else v-loading="loadingMemories" class="memory-list">

@@ -8,7 +8,7 @@
         </div>
       </div>
 
-      <el-select :model-value="knowledgeSubject" filterable allow-create clearable placeholder="选择或输入学科" @change="selectSubject">
+      <el-select :model-value="knowledgeSubject" aria-label="选择或输入学科" filterable allow-create clearable placeholder="选择或输入学科" @change="selectSubject">
         <el-option v-for="subject in subjects" :key="subject" :label="subject" :value="subject" />
       </el-select>
       <p v-if="selectionNotice" class="empty-line">{{ selectionNotice }}</p>
@@ -16,6 +16,7 @@
         <p class="eyebrow">Free Topic</p>
         <el-input
           v-model.trim="topicInput"
+          aria-label="输入练习主题"
           placeholder="输入主题，例如 高等数学"
           @keydown.enter.prevent="useTopicInput"
         />
@@ -25,6 +26,7 @@
       <el-tree
         v-loading="loadingKnowledge"
         class="knowledge-tree"
+        empty-text="暂无知识点"
         :data="knowledgeTree"
         node-key="id"
         default-expand-all
@@ -59,17 +61,17 @@
       </section>
 
       <div class="practice-toolbar">
-        <el-select v-model="practiceForm.questionType" placeholder="题型">
+        <el-select v-model="practiceForm.questionType" aria-label="题型" placeholder="题型">
           <el-option label="单选题" value="single_choice" />
           <el-option label="判断题" value="true_false" />
           <el-option label="简答题" value="short_answer" />
         </el-select>
-        <el-select v-model="practiceForm.difficulty" placeholder="难度">
+        <el-select v-model="practiceForm.difficulty" aria-label="难度" placeholder="难度">
           <el-option label="简单" value="easy" />
           <el-option label="中等" value="medium" />
           <el-option label="困难" value="hard" />
         </el-select>
-        <el-input-number v-model="practiceForm.count" :min="1" :max="5" />
+        <el-input-number v-model="practiceForm.count" aria-label="题目数量" :min="1" :max="5" />
         <el-button type="primary" :loading="questionLoading" @click="generateQuestionFlow">
           {{ selectedKnowledgePoint ? '生成题目' : '生成 AI 临时题' }}
         </el-button>

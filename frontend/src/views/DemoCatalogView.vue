@@ -42,10 +42,14 @@ onMounted(load)
 </script>
 <style scoped>
 .demo-catalog { width: min(1280px,100%); margin: auto; padding: 6px 0 40px; }
-header p { color: var(--color-primary); font-weight: 700; } header h1 { font-size: 32px; margin: 8px 0; } header span { color: var(--color-muted); }
+header { padding: clamp(24px, 4vw, 42px); border: 1px solid #dbe8e5; border-radius: 22px; background: radial-gradient(circle at 90% 10%, #d6eee7, transparent 38%), linear-gradient(120deg, #fffefb 38%, #edf7f2); }
+header p { margin: 0; color: var(--color-primary); font-size: 13px; font-weight: 700; letter-spacing: .08em; } header h1 { font-size: clamp(28px, 3vw, 36px); margin: 10px 0; } header span { color: var(--color-muted); line-height: 1.7; }
 .course-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,280px),1fr)); gap: 20px; margin-top: 28px; }
-.course-card { border: 1px solid var(--color-border); background: var(--color-surface); border-radius: var(--panel-radius); padding: var(--panel-padding); box-shadow: var(--shadow-soft); }
+.course-card { display: flex; flex-direction: column; align-items: flex-start; border: 1px solid var(--color-border); background: var(--color-surface); border-radius: 18px; padding: 24px; box-shadow: 0 3px 12px rgba(30,65,58,.04); transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease; }
+.course-card:hover, .course-card:focus-within { transform: translateY(-3px); border-color: var(--color-primary); box-shadow: 0 12px 28px rgba(30,65,58,.1); }
 .course-card h2 { font-size: 21px; } .course-card p { color: var(--color-muted); line-height: 1.7; min-height: 3em; }
-.course-card a, .notice button { color: var(--color-primary); font-weight: 700; } .badge { color: var(--color-primary); font-size: 13px; }
+.course-card a, .notice button { color: var(--color-primary); font-weight: 700; } .course-card a { margin-top: auto; padding: 10px 0; } .badge { padding: 6px 10px; border-radius: 8px; color: var(--color-primary); background: var(--color-primary-soft); font-size: 13px; font-weight: 700; }
+.course-card a:focus-visible, .notice button:focus-visible { outline: 3px solid var(--color-accent); outline-offset: 3px; }
 .notice { margin-top: 24px; } .notice button { background: none; border: 0; text-decoration: underline; cursor: pointer; }
+@media (prefers-reduced-motion: reduce) { .course-card { transition: none; } .course-card:hover, .course-card:focus-within { transform: none; } }
 </style>

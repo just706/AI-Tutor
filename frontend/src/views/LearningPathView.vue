@@ -6,20 +6,21 @@
           <p class="eyebrow">Path</p>
           <h2>知识点路径</h2>
         </div>
-        <el-button :icon="Refresh" circle :loading="loadingKnowledge" @click="loadKnowledgeTreeFlow" />
+        <el-button aria-label="刷新知识点" :icon="Refresh" circle :loading="loadingKnowledge" @click="loadKnowledgeTreeFlow" />
       </div>
-      <el-select :model-value="knowledgeSubject" filterable allow-create clearable placeholder="选择或输入学科" @change="selectSubject">
+      <el-select :model-value="knowledgeSubject" aria-label="选择或输入学科" filterable allow-create clearable placeholder="选择或输入学科" @change="selectSubject">
         <el-option v-for="subject in subjects" :key="subject" :label="subject" :value="subject" />
       </el-select>
       <p v-if="selectionNotice" class="empty-line">{{ selectionNotice }}</p>
       <div class="topic-search-box">
         <p class="eyebrow">Free Topic</p>
-        <el-input v-model.trim="topicInput" placeholder="输入想学习的主题" @keydown.enter.prevent="useTopicInput" />
+        <el-input v-model.trim="topicInput" aria-label="输入想学习的主题" placeholder="输入想学习的主题" @keydown.enter.prevent="useTopicInput" />
         <el-button type="primary" plain @click="useTopicInput">使用自由主题</el-button>
       </div>
       <el-tree
         v-loading="loadingKnowledge"
         class="knowledge-tree"
+        empty-text="暂无知识点"
         :data="knowledgeTree"
         node-key="id"
         default-expand-all

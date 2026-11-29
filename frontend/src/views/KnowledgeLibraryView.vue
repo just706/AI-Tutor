@@ -27,6 +27,7 @@
         <el-input
           v-model="ragQuestion"
           type="textarea"
+          aria-label="输入资料问题"
           resize="none"
           :rows="5"
           placeholder="输入教材中的概念名称和问题，例如：某概念有什么用途？"

@@ -16,6 +16,7 @@
       class="workspace-nav-item"
       :to="{ name: 'discover' }"
       :class="{ active: route.name === 'discover' || route.name === 'learn' }"
+      :aria-current="route.name === 'discover' || route.name === 'learn' ? 'page' : undefined"
       @click="emit('navigate')"
     >
       <el-icon><Reading /></el-icon>
@@ -25,6 +26,7 @@
       class="workspace-nav-item"
       :to="{ name: 'chat', query: conversationQuery }"
       :class="{ active: route.name === 'chat' && !route.query.panel }"
+      :aria-current="route.name === 'chat' && !route.query.panel ? 'page' : undefined"
       @click="emit('navigate')"
     >
       <el-icon><ChatDotRound /></el-icon>
@@ -34,6 +36,7 @@
       class="workspace-nav-item"
       :to="{ name: 'chat', query: { ...conversationQuery, panel: 'sources' } }"
       :class="{ active: route.name === 'chat' && route.query.panel === 'sources' }"
+      :aria-current="route.name === 'chat' && route.query.panel === 'sources' ? 'page' : undefined"
       @click="emit('navigate')"
     >
       <el-icon><Collection /></el-icon>
@@ -43,6 +46,7 @@
       class="workspace-nav-item"
       :to="{ name: 'chat', query: { ...conversationQuery, panel: 'progress' } }"
       :class="{ active: route.name === 'chat' && route.query.panel === 'progress' }"
+      :aria-current="route.name === 'chat' && route.query.panel === 'progress' ? 'page' : undefined"
       @click="emit('navigate')"
     >
       <el-icon><DataAnalysis /></el-icon>
@@ -53,6 +57,7 @@
       class="workspace-nav-item"
       :to="{ name: 'demoCatalog' }"
       :class="{ active: route.name === 'gravityDemo' || route.name === 'linearDemo' || route.name === 'arrayDemo' || route.name === 'demoCatalog' }"
+      :aria-current="['gravityDemo', 'linearDemo', 'arrayDemo', 'demoCatalog'].includes(String(route.name)) ? 'page' : undefined"
       @click="emit('navigate')"
     >
       <el-icon><Opportunity /></el-icon>
@@ -63,6 +68,7 @@
       class="workspace-nav-item"
       :to="{ name: 'agent' }"
       :class="{ active: route.name === 'agent' }"
+      :aria-current="route.name === 'agent' ? 'page' : undefined"
       @click="emit('navigate')"
     >
       <el-icon><MagicStick /></el-icon>

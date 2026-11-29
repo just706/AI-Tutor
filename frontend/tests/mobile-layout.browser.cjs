@@ -50,6 +50,7 @@ async function main() {
         else if (endpoint === '/profile') data = showLongDirection
           ? { learningDirection: 'Java、数学与物理的跨学科学习和长期复习计划' } : null
         else if (endpoint === '/conversations') data = conversations
+        else if (endpoint === '/teaching/records') data = []
         else if (/^\/conversations\/\d+$/.test(endpoint)) data = conversations.find(c => c.id === Number(endpoint.split('/').pop()))
         else if (/^\/conversations\/\d+\/messages$/.test(endpoint)) data = messages
         else if (endpoint === '/learning-sessions/active' || endpoint === '/personal-graph/extractions') data = null
@@ -57,6 +58,8 @@ async function main() {
         else if (endpoint === '/documents/1') data = document
         else if (endpoint === '/documents/1/chunks') data = [{ id: 1, documentId: 1, chunkIndex: 0, chunkText: document.preview, createTime: timestamp }]
         else if (endpoint === '/learner-memories' || endpoint === '/knowledge-points/tree') data = []
+        else if (endpoint === '/analysis/knowledge-points' || endpoint === '/analysis/recent-answers' || endpoint === '/analysis/evidence') data = []
+        else if (endpoint === '/reviews/page') data = { items: [], total: 0, page: 1, pageSize: 20 }
         else if (endpoint === '/analysis/overview') data = {
           learnedCount: 0, masteredCount: 0, inProgressCount: 0, averageMasteryLevel: 0,
           totalStudyTime: 0, answeredQuestionCount: 0, correctAnswerCount: 0, answerAccuracy: 0,
@@ -119,6 +122,42 @@ async function main() {
         check(`${width}px: mobile navigation trigger hidden`, !await page.getByRole('button', { name: '打开导航', exact: true }).isVisible())
       }
       if ([360, 390, 1440].includes(width)) await page.screenshot({ path: path.join(output, `library-${width}.png`), fullPage: true, animations: 'disabled' })
+    }
+
+    for (const width of [320, 360, 768, 861, 1440]) {
+      await page.setViewportSize({ width, height: 800 })
+      await page.goto(`${baseURL}/analysis`)
+      await page.getByRole('heading', { name: '掌握趋势', exact: true }).waitFor()
+      await page.getByText('暂无知识点明细。').waitFor()
+      await page.getByText('暂无复习任务。').waitFor()
+      const geometry = await page.evaluate(() => {
+        const content = document.querySelector('.workspace-content')
+        const panels = [...document.querySelectorAll('.analysis-page .panel')]
+        return {
+          pageOverflow: document.documentElement.scrollWidth > innerWidth,
+          contentOverflow: content.scrollWidth > content.clientWidth + 1,
+          overflowingPanels: panels.filter(panel => panel.scrollWidth > panel.clientWidth + 1).map(panel => panel.className)
+        }
+      })
+      check(`${width}px: analysis fits and displays empty states`, !geometry.pageOverflow && !geometry.contentOverflow && geometry.overflowingPanels.length === 0, geometry)
+      if ([360, 1440].includes(width)) await page.screenshot({ path: path.join(output, `analysis-${width}.png`), fullPage: true, animations: 'disabled' })
+    }
+
+    for (const [route, heading] of [['/learn', '知识点路径'], ['/practice', '选择知识点'], ['/profile', '学习档案']]) {
+      for (const width of [360, 1440]) {
+        await page.setViewportSize({ width, height: 800 })
+        await page.goto(`${baseURL}${route}`)
+        await page.getByRole('heading', { name: heading, exact: true, level: 2 }).waitFor()
+        const geometry = await page.evaluate(() => {
+          const content = document.querySelector('.workspace-content')
+          const panels = [...content.querySelectorAll('.panel')]
+          return { pageOverflow: document.documentElement.scrollWidth > innerWidth,
+            contentOverflow: content.scrollWidth > content.clientWidth + 1,
+            overflowingPanels: panels.filter(panel => panel.scrollWidth > panel.clientWidth + 1).map(panel => panel.className) }
+        })
+        check(`${route} ${width}px: content fits`, !geometry.pageOverflow && !geometry.contentOverflow && geometry.overflowingPanels.length === 0, geometry)
+        await page.screenshot({ path: path.join(output, `${route.slice(1)}-${width}.png`), fullPage: true, animations: 'disabled' })
+      }
     }
 
     showLongDirection = true

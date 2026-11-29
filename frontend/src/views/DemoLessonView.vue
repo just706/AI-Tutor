@@ -307,13 +307,14 @@ h1, h2, p { margin-top: 0; }
 .demo-layout { display: grid; grid-template-columns: minmax(0, 1fr) 290px; gap: 20px; align-items: start; }
 .demo-main { display: grid; gap: 18px; min-width: 0; }
 .demo-aside { display: grid; gap: 14px; }
-.demo-card { padding: clamp(20px, 2.5vw, 28px); border: 1px solid var(--color-border); border-radius: 10px; background: var(--color-surface); box-shadow: var(--shadow-soft); }
+.demo-card { padding: clamp(20px, 2.5vw, 28px); border: 1px solid var(--color-border); border-radius: 18px; background: var(--color-surface); box-shadow: 0 5px 20px rgba(30, 65, 58, .05); }
 .section-label { display: flex; align-items: center; gap: 9px; color: var(--color-primary); font-size: 13px; font-weight: 750; }
 .section-label span { display: grid; width: 27px; height: 27px; place-items: center; border-radius: 50%; background: var(--color-primary-soft); font-size: 11px; }
 .demo-card h2 { margin: 15px 0 10px; font-size: 19px; line-height: 1.45; }
 fieldset { min-width: 0; padding: 0; margin: 18px 0; border: 0; }
 .choice-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
-.choice { display: flex; align-items: center; gap: 9px; min-height: 48px; padding: 12px; border: 1px solid var(--color-border); border-radius: 7px; cursor: pointer; }
+.choice { display: flex; align-items: center; gap: 9px; min-height: 48px; padding: 12px; border: 1px solid var(--color-border); border-radius: 11px; cursor: pointer; }
+.choice:hover { border-color: var(--color-primary); }
 .choice.selected { border-color: var(--color-primary); background: var(--color-primary-soft); }
 .choice input { accent-color: var(--color-primary); }
 fieldset:disabled .choice { cursor: default; }
