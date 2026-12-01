@@ -64,6 +64,37 @@ public class ConversationServiceImpl implements ConversationService {
     }
 
     @Override
+    @Transactional
+    public ConversationCreateVO branchConversation(Long conversationId, Long answerId) {
+        Long userId = UserContext.getRequired().getId();
+        Conversation source = requireOwnedConversation(userId, conversationId, true);
+        if (!"chat".equals(source.getMode())) throw new BusinessException(400, "目前仅普通对话支持分支。");
+        flowGuard.requireNoActiveFlow(userId, conversationId);
+        List<ChatHistory> history = chatHistoryMapper.selectList(new LambdaQueryWrapper<ChatHistory>()
+                .eq(ChatHistory::getUserId, userId).eq(ChatHistory::getConversationId, conversationId)
+                .le(ChatHistory::getId, answerId).orderByAsc(ChatHistory::getId));
+        if (history.isEmpty() || !answerId.equals(history.get(history.size() - 1).getId())
+                || !"assistant".equals(history.get(history.size() - 1).getRole())
+                || history.stream().noneMatch(item -> "user".equals(item.getRole()))) {
+            throw new BusinessException(404, "找不到可用于分支的完整回答。");
+        }
+        Conversation branch = new Conversation();
+        branch.setUserId(userId);
+        branch.setTitle((source.getTitle() == null ? "学习会话" : source.getTitle().substring(0, Math.min(120, source.getTitle().length()))) + " · 分支");
+        branch.setMode("chat");
+        branch.setParentConversationId(conversationId);
+        branch.setParentMessageId(answerId);
+        conversationMapper.insert(branch);
+        for (ChatHistory original : history) {
+            ChatHistory copy = new ChatHistory();
+            copy.setUserId(userId); copy.setConversationId(branch.getId());
+            copy.setRole(original.getRole()); copy.setMessageContent(original.getMessageContent());
+            chatHistoryMapper.insert(copy);
+        }
+        return new ConversationCreateVO(branch.getId());
+    }
+
+    @Override
     public List<ConversationVO> listCurrentUserConversations() {
         Long userId = UserContext.getRequired().getId();
         return conversationMapper.selectList(new LambdaQueryWrapper<Conversation>()

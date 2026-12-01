@@ -92,11 +92,13 @@ public class AiChatServiceImpl implements AiChatService {
         long requestStartedAt = System.nanoTime();
         try {
             AiChatResult result = consumer == null ? deepSeekClient.chat(messages) : deepSeekClient.stream(messages, consumer);
-            saveMessage(userId, conversation.getId(), ROLE_ASSISTANT, result.getContent());
+            Long answerId = saveMessage(userId, conversation.getId(), ROLE_ASSISTANT, result.getContent());
             touchConversation(conversation.getId());
             saveAiCallLog(userId, result.getPromptTokens(), result.getCompletionTokens(), "success", null,
                     elapsedMilliseconds(requestStartedAt));
-            return new AiChatVO(result.getContent());
+            AiChatVO response = new AiChatVO(result.getContent());
+            response.setAnswerId(answerId);
+            return response;
         } catch (AiServiceException ex) {
             touchConversation(conversation.getId());
             saveAiCallLog(userId, null, null, "failed", ex.getMessage(), elapsedMilliseconds(requestStartedAt));
@@ -191,11 +193,11 @@ public class AiChatServiceImpl implements AiChatService {
         return Math.min(configured, 30);
     }
 
-    private void saveMessage(Long userId, Long conversationId, String role, String content) {
-        saveMessage(userId, conversationId, role, content, null);
+    private Long saveMessage(Long userId, Long conversationId, String role, String content) {
+        return saveMessage(userId, conversationId, role, content, null);
     }
 
-    private void saveMessage(Long userId, Long conversationId, String role, String content, String sources) {
+    private Long saveMessage(Long userId, Long conversationId, String role, String content, String sources) {
         ChatHistory chatHistory = new ChatHistory();
         chatHistory.setRagSources(sources);
         chatHistory.setUserId(userId);
@@ -203,6 +205,7 @@ public class AiChatServiceImpl implements AiChatService {
         chatHistory.setRole(role);
         chatHistory.setMessageContent(content);
         chatHistoryMapper.insert(chatHistory);
+        return chatHistory.getId();
     }
 
     private void touchConversation(Long conversationId) {

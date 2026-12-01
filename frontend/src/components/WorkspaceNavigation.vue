@@ -15,8 +15,8 @@
     <RouterLink
       class="workspace-nav-item"
       :to="{ name: 'discover' }"
-      :class="{ active: route.name === 'discover' || route.name === 'learn' }"
-      :aria-current="route.name === 'discover' || route.name === 'learn' ? 'page' : undefined"
+      :class="{ active: route.name === 'discover' }"
+      :aria-current="route.name === 'discover' ? 'page' : undefined"
       @click="emit('navigate')"
     >
       <el-icon><Reading /></el-icon>
@@ -25,8 +25,8 @@
     <RouterLink
       class="workspace-nav-item"
       :to="{ name: 'chat', query: conversationQuery }"
-      :class="{ active: route.name === 'chat' && !route.query.panel }"
-      :aria-current="route.name === 'chat' && !route.query.panel ? 'page' : undefined"
+      :class="{ active: route.name === 'chat' }"
+      :aria-current="route.name === 'chat' ? 'page' : undefined"
       @click="emit('navigate')"
     >
       <el-icon><ChatDotRound /></el-icon>
@@ -34,23 +34,32 @@
     </RouterLink>
     <RouterLink
       class="workspace-nav-item"
-      :to="{ name: 'chat', query: { ...conversationQuery, panel: 'sources' } }"
-      :class="{ active: route.name === 'chat' && route.query.panel === 'sources' }"
-      :aria-current="route.name === 'chat' && route.query.panel === 'sources' ? 'page' : undefined"
+      :to="{ name: 'learn', query: learningQuery }"
+      :class="{ active: route.name === 'learn' }"
+      :aria-current="route.name === 'learn' ? 'page' : undefined"
       @click="emit('navigate')"
     >
-      <el-icon><Collection /></el-icon>
-      <span>Sources</span>
+      <el-icon><Reading /></el-icon>
+      <span>学习路径</span>
     </RouterLink>
     <RouterLink
       class="workspace-nav-item"
-      :to="{ name: 'chat', query: { ...conversationQuery, panel: 'progress' } }"
-      :class="{ active: route.name === 'chat' && route.query.panel === 'progress' }"
-      :aria-current="route.name === 'chat' && route.query.panel === 'progress' ? 'page' : undefined"
+      :to="{ name: 'knowledgeGraph', query: graphQuery }"
+      :class="{ active: route.name === 'knowledgeGraph' }"
+      :aria-current="route.name === 'knowledgeGraph' ? 'page' : undefined"
       @click="emit('navigate')"
     >
-      <el-icon><DataAnalysis /></el-icon>
-      <span>Progress</span>
+      <el-icon><Compass /></el-icon>
+      <span>知识图谱</span>
+    </RouterLink>
+    <RouterLink class="workspace-nav-item" :to="{ name: 'practice', query: learningQuery }" :class="{ active: route.name === 'practice' }" :aria-current="route.name === 'practice' ? 'page' : undefined" @click="emit('navigate')">
+      <el-icon><EditPen /></el-icon><span>练习</span>
+    </RouterLink>
+    <RouterLink class="workspace-nav-item" :to="{ name: 'library', query: conversationQuery }" :class="{ active: route.name === 'library' }" :aria-current="route.name === 'library' ? 'page' : undefined" @click="emit('navigate')">
+      <el-icon><Collection /></el-icon><span>资料库</span>
+    </RouterLink>
+    <RouterLink class="workspace-nav-item" :to="{ name: 'analysis' }" :class="{ active: route.name === 'analysis' }" :aria-current="route.name === 'analysis' ? 'page' : undefined" @click="emit('navigate')">
+      <el-icon><DataAnalysis /></el-icon><span>学习分析</span>
     </RouterLink>
     <RouterLink
       v-if="featureFlags.demoEnabled"
@@ -114,7 +123,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
-import { ChatDotRound, Collection, DataAnalysis, MagicStick, Opportunity, Plus, Reading, Setting, SwitchButton } from '@element-plus/icons-vue'
+import { ChatDotRound, Collection, Compass, DataAnalysis, EditPen, MagicStick, Opportunity, Plus, Reading, Setting, SwitchButton } from '@element-plus/icons-vue'
 import { useFeatureFlags } from '../composables/useFeatureFlags'
 import { useAuthStore } from '../stores/auth'
 import { useWorkspaceStore } from '../stores/workspace'
@@ -128,6 +137,16 @@ const workspaceStore = useWorkspaceStore()
 const { flags: featureFlags, ensureLoaded } = useFeatureFlags()
 void ensureLoaded()
 const conversationQuery = computed(() => ({ conversationId: workspaceStore.currentConversationId || undefined }))
+const learningQuery = computed(() => {
+  const map = workspaceStore.activeLearningSession?.knowledgeMap
+  if (map?.knowledgePointId) return { knowledgePointId: String(map.knowledgePointId), subject: map.subject }
+  const topic = workspaceStore.activeLearningSession?.topic
+  return topic ? { topic, source: 'chat' } : {}
+})
+const graphQuery = computed(() => {
+  const map = workspaceStore.activeLearningSession?.knowledgeMap
+  return { subject: map?.subject || undefined, focusKnowledgePointId: map?.knowledgePointId ? String(map.knowledgePointId) : undefined }
+})
 
 async function newStudySession() {
   workspaceStore.startDraftConversation()

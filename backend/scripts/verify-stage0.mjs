@@ -456,12 +456,12 @@ try {
     'stage14-learner-memory.sql', 'stage15-evaluation-governance.sql',
     'stage16-personal-graph.sql', 'stage17-async-personal-graph.sql', 'stage18-conversation-documents.sql',
     'stage19-chat-rag-sources.sql', 'stage20-rag-retry.sql', 'stage21-tutor-flow.sql', 'stage22-learning-evidence.sql',
-    'stage23-review-tasks.sql', 'stage24-teaching-binding.sql',
+    'stage23-review-tasks.sql', 'stage24-teaching-binding.sql', 'stage27-conversation-branches.sql',
   ];
   for (const migration of migrations) sql(readFileSync(path.join(backendRoot, 'src/main/resources/db', migration), 'utf8'));
   assert.equal(Number(sql('SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = DATABASE();')), 22);
-  for (const migration of migrations.slice(-9)) sql(readFileSync(path.join(backendRoot, 'src/main/resources/db', migration), 'utf8'));
-  pass('22 个数据库脚本初始化；stage16 至 stage24 重复执行；22 张表');
+  for (const migration of migrations.slice(-10)) sql(readFileSync(path.join(backendRoot, 'src/main/resources/db', migration), 'utf8'));
+  pass('数据库脚本初始化；stage16 至 stage24 及 stage27 重复执行；22 张表');
 
   modelServer.listen(0, '127.0.0.1');
   await once(modelServer, 'listening');
@@ -1638,6 +1638,27 @@ try {
     'Legacy review list must still order pending tasks by earliest due time');
   assert.equal(pendingFirst[2].id,newestCompletedId,'Completed history follows pending tasks with newest first');
   pass('超过100次真实复习完成后最新结果位于首页；全部历史可分页访问且不重漏；越界页、安全参数与用户隔离通过');
+
+  if (!hasRealModel && !hasReplay) {
+    const source = (await api('/conversations', { token, body: { title: '分支隔离验证', mode: 'chat' } })).conversationId;
+    const first = await api('/tutor-agent/chat', { token, body: { conversationId: source, message: 'BRANCH_ROOT_MARKER' } });
+    assert(Number.isSafeInteger(first.answerId));
+    await api('/tutor-agent/chat', { token, body: { conversationId: source, message: 'BRANCH_LATER_MARKER' } });
+    const branchPath = `/conversations/${source}/messages/${first.answerId}/branch`;
+    await api(branchPath, { token: otherToken, method: 'POST', code: 404 });
+    const branch = (await api(branchPath, { token, method: 'POST' })).conversationId;
+    const branchHistory = await api(`/conversations/${branch}/messages`, { token });
+    assert.deepEqual(branchHistory.map(item => item.messageContent), ['BRANCH_ROOT_MARKER', first.answer]);
+    const metadata = await api(`/conversations/${branch}`, { token });
+    assert.equal(metadata.parentConversationId, source);
+    assert.equal(metadata.parentMessageId, first.answerId);
+    await api('/tutor-agent/chat', { token, body: { conversationId: branch, message: 'BRANCH_CHILD_MARKER' } });
+    const promptMessages = teacherRequests.at(-1).messages.filter(item => item.role !== 'system');
+    assert(promptMessages.some(item => item.content === 'BRANCH_ROOT_MARKER'));
+    assert(promptMessages.some(item => item.content === 'BRANCH_CHILD_MARKER'));
+    assert(!promptMessages.some(item => item.content === 'BRANCH_LATER_MARKER'));
+    pass('真实数据库分支复制、来源、跨用户拒绝及模型会话历史隔离');
+  }
 
   if (options['hold-for-browser']) {
     await submitEvidenceAnswer(seedQuestion('single_choice'),'B');

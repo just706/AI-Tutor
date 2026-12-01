@@ -154,6 +154,47 @@ class ConversationServiceImplTest {
         verifyNoInteractions(documentMapper);
     }
 
+    @Test void historyExposesStableMessageIdentityForBranchAnchors() {
+        when(conversationMapper.selectOne(any())).thenReturn(conversation("chat"));
+        ChatHistory answer = message(null);
+        answer.setId(42L);
+        when(historyMapper.selectList(any())).thenReturn(List.of(answer));
+        var history = new ObjectMapper().valueToTree(service.listCurrentUserMessages(11L));
+        assertEquals(42L, history.get(0).path("id").asLong());
+    }
+
+    @Test void branchCopiesOnlyTheHistoryThroughTheSelectedAnswer() {
+        when(conversationMapper.selectOne(any())).thenReturn(conversation("chat"));
+        ChatHistory question = message(null); question.setId(10L); question.setRole("user"); question.setMessageContent("问题");
+        ChatHistory answer = message(null); answer.setId(11L); answer.setMessageContent("回答");
+        when(historyMapper.selectList(any())).thenReturn(List.of(question, answer));
+        doAnswer(call -> { ((Conversation) call.getArgument(0)).setId(99L); return 1; }).when(conversationMapper).insert(any(Conversation.class));
+        assertEquals(99L, service.branchConversation(11L, 11L).getConversationId());
+        var copied = ArgumentCaptor.forClass(ChatHistory.class);
+        verify(historyMapper, times(2)).insert(copied.capture());
+        assertEquals(List.of("问题", "回答"), copied.getAllValues().stream().map(ChatHistory::getMessageContent).toList());
+        assertTrue(copied.getAllValues().stream().allMatch(item -> item.getConversationId().equals(99L) && item.getUserId().equals(7L)));
+    }
+
+    @Test void branchRejectsForeignOrIncompleteAnchor() {
+        when(conversationMapper.selectOne(any())).thenReturn(conversation("chat"));
+        when(historyMapper.selectList(any())).thenReturn(List.of());
+        assertThrows(BusinessException.class, () -> service.branchConversation(11L, 123L));
+        verify(conversationMapper, never()).insert(any(Conversation.class));
+    }
+
+    @Test void branchRejectsTextbookConversationBeforeReadingHistory() {
+        when(conversationMapper.selectOne(any())).thenReturn(conversation("rag"));
+        assertThrows(BusinessException.class, () -> service.branchConversation(11L, 12L));
+        verifyNoInteractions(historyMapper);
+    }
+
+    @Test void branchChecksConversationOwnershipBeforeReadingHistory() {
+        when(conversationMapper.selectOne(any())).thenReturn(null);
+        assertThrows(BusinessException.class, () -> service.branchConversation(11L, 12L));
+        verifyNoInteractions(historyMapper);
+    }
+
     @Test void historyOwnershipIsCheckedBeforeReadingSnapshots() {
         when(conversationMapper.selectOne(any())).thenReturn(null);
         assertEquals(404, assertThrows(BusinessException.class, () -> service.listCurrentUserMessages(11L)).getCode());

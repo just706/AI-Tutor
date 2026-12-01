@@ -178,6 +178,7 @@ public class TutorAgentServiceImpl implements TutorAgentService {
 
         TutorAgentChatVO response = new TutorAgentChatVO();
         response.setAnswer(orchestratorResult.getAnswer());
+        response.setAnswerId(orchestratorResult.getAnswerId());
         response.setIntent(intent);
         LearningSessionVO learningSessionVO = LearningSessionVO.from(session);
         learningSessionVO.setStrategySource(strategyDecision.getStrategySource());

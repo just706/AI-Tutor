@@ -6,6 +6,9 @@ import java.util.List;
 public class TutorAgentChatVO {
 
     private String answer;
+    private Long answerId;
+    public Long getAnswerId() { return answerId; }
+    public void setAnswerId(Long value) { answerId = value; }
     private String intent;
     private LearningSessionVO learningSession;
     private String teachingStrategy;

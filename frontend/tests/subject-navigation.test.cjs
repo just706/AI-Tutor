@@ -184,19 +184,6 @@ test('graph does not request a default subject, and a delayed graph cannot repla
   assert.equal(p.view.graph.title, '请选择学科'); assert.equal(p.view.graph.nodes.length, 0)
 })
 
-test('chat keeps a known subject and does not invent Java for an unknown topic', async t => {
-  const p = page('ChatView', { topic: '天体运动' }); t.after(p.close)
-  p.view.goKnowledgeGraph()
-  assert.equal(p.navigation.at(-1).query.subject, undefined)
-  p.workspace.activeLearningSession = { topic: '导数', knowledgeMap: { knowledgePointId: 201, subject: '数学', unmetPrerequisites: [] } }
-  p.view.goPractice()
-  assert.equal(p.navigation.at(-1).query.subject, '数学')
-  p.view.goLearningPath(201)
-  assert.equal(p.navigation.at(-1).query.subject, '数学')
-  p.view.goKnowledgeGraph()
-  assert.equal(p.navigation.at(-1).query.subject, '数学')
-})
-
 test('knowledge catalog API omits the subject filter when loading available subjects', async () => {
   const source = fs.readFileSync(path.join(__dirname, '../src/api/index.ts'), 'utf8')
   const code = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } }).outputText

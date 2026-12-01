@@ -15,6 +15,7 @@
 | 认证 | `POST /api/auth/register`；`POST /api/auth/login` |
 | 用户/档案 | `GET /api/users/me`；`GET /api/profile`；`PUT /api/profile` |
 | 会话 | `POST /api/conversations`；`GET /api/conversations`；`GET /api/conversations/{conversationId}`；`PUT /api/conversations/{conversationId}/documents`；`GET /api/conversations/{conversationId}/messages` |
+| 对话分支 | `POST /api/conversations/{conversationId}/messages/{answerId}/branch`；当前仅支持普通对话的已保存回答，返回新会话 ID |
 | AI 聊天 | `POST /api/ai/chat`；`POST /api/ai/orchestrator/chat`；`POST /api/tutor-agent/chat`；`POST /api/ai/rag/chat` |
 | 流式聊天 | `POST /api/tutor-agent/chat/stream`；`POST /api/ai/rag/chat/stream` |
 | 学习会话 | `GET /api/learning-sessions/active`；`POST /api/learning-sessions/{learningSessionId}/close` |
@@ -59,7 +60,9 @@
 - `GET /api/conversations` 和 `GET /api/conversations/{conversationId}`：返回会话及其 `documentIds` 数组。读取会话前校验用户归属；旧会话尚未绑定时返回空数组。教材已删除时保留原 ID，供页面提示重新选择。
 - `PUT /api/conversations/{conversationId}/documents`：请求为 `{"documentIds":[1,2]}`，仅允许更新本人的 RAG 会话，返回更新后的会话。数组必填、最多 20 项，ID 为正整数，去重后保存；传 `[]` 清空教材选择。
 - `POST /api/ai/rag/chat`：`conversationId` 和 `question` 必填。新请求省略 `documentIds`（或传 `null`）使用会话已保存的教材；显式传非空列表则校验并保存为新的会话选择。显式空数组或会话没有教材返回业务码 `400`，不会自动检索全部文档。成功返回回答、引用片段、`requestId` 和 `attempt`，并将引用快照与对应助手消息一起保存；失败重试协议见下文。
-- `GET /api/conversations/{conversationId}/messages`：每条消息增加 `sources` 数组，顺序与该次模型请求的“片段1、片段2……”一致。每项含 `documentId`、`fileName`、从 0 开始的 `chunkIndex`、完整片段原文 `snippet` 和 `available`。界面将原始索引加 1 显示为教材位置；该位置与本次回答的引用序号不同。
+- `GET /api/conversations/{conversationId}/messages`：每条已保存消息包含稳定的 `id`，只在校验会话归属后返回。`sources` 数组的顺序与该次模型请求的“片段1、片段2……”一致。每项含 `documentId`、`fileName`、从 0 开始的 `chunkIndex`、完整片段原文 `snippet` 和 `available`。界面将原始索引加 1 显示为教材位置；该位置与本次回答的引用序号不同。
+- 创建分支会锁定并验证源会话，复制截至目标回答的消息到新会话，并保存父会话和父消息 ID；新会话独立继续，教材会话和活动循序学习不支持。每次提交创建一个新分支，网络结果不明时应先检查会话列表。
+- 普通教师对话成功响应的 `answerId` 是已保存回答的消息 ID；流式接口仅在事务提交后的 `done` 事件返回。循序学习不保证返回此字段。
 - `POST /api/questions/generate`：`knowledgePointId` 必填；题型支持 `single_choice`、`true_false`、`short_answer`，数量限制 1–5。
 - `POST /api/documents/upload`：表单字段名为 `file`，支持 TXT/Markdown/PDF/DOC/DOCX，默认最大 5 MB。解析完成且分片不超过 100 段时自动创建异步个人图谱提取，需轮询提取端点。超过 100 段仍可上传和教材问答，但 `personalGraphExtractionId` 为 `null`；重处理遵循相同规则。手动提取图谱超过此限制时返回业务码 `400`，需拆分资料。
 - `POST /api/personal-graph/extractions/{id}/publish`：只有完成提取且属于当前用户时可发布；发布不是自动发生的。

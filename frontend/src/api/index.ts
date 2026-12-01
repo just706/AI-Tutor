@@ -110,6 +110,10 @@ export function createConversation(title: string, mode = 'chat', documentIds?: n
   })
 }
 
+export function branchConversation(conversationId: number, answerId: number) {
+  return request<ConversationCreateResult>({ url: `/conversations/${conversationId}/messages/${answerId}/branch`, method: 'POST' })
+}
+
 export function listConversations() {
   return request<Conversation[]>({
     url: '/conversations',

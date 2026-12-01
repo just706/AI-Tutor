@@ -30,6 +30,8 @@ export interface StudentProfile {
 
 export interface Conversation {
   id: number
+  parentConversationId?: number | null
+  parentMessageId?: number | null
   title: string
   mode: string
   updateTime: string
@@ -41,6 +43,7 @@ export interface ConversationCreateResult {
 }
 
 export interface ChatMessage {
+  id?: number
   clientId?: string
   streamState?: 'streaming' | 'interrupted'
   streamStatus?: string
@@ -59,6 +62,7 @@ export interface ChatMessage {
 
 export interface AiChatResult {
   answer: string
+  answerId?: number
 }
 
 export interface TutorAction {

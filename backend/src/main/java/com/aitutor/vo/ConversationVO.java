@@ -10,6 +10,10 @@ public class ConversationVO {
     private Long id;
     private String title;
     private String mode;
+    private Long parentConversationId;
+    private Long parentMessageId;
+    public Long getParentConversationId() { return parentConversationId; }
+    public Long getParentMessageId() { return parentMessageId; }
     private LocalDateTime updateTime;
     private List<Long> documentIds = List.of();
 
@@ -27,12 +31,15 @@ public class ConversationVO {
     }
 
     public static ConversationVO from(Conversation conversation) {
-        return new ConversationVO(
+        ConversationVO result = new ConversationVO(
                 conversation.getId(),
                 conversation.getTitle(),
                 conversation.getMode(),
                 conversation.getUpdateTime()
         );
+        result.parentConversationId = conversation.getParentConversationId();
+        result.parentMessageId = conversation.getParentMessageId();
+        return result;
     }
 
     public Long getId() {

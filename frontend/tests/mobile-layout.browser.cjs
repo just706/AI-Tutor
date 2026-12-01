@@ -189,6 +189,19 @@ async function main() {
     }
     showLongDirection = false
 
+    await page.setViewportSize({ width: 1440, height: 800 })
+    await page.goto(`${baseURL}/chat?conversationId=1`)
+    await page.locator('.chat-main .message.assistant').waitFor()
+    check('chat no longer displays the inspector', await page.locator('.learning-inspector').count() === 0)
+    const desktopNavigation = page.locator('.desktop-navigation nav')
+    for (const [label, pathName] of [['学习路径', '/learn'], ['知识图谱', '/knowledge-graph'], ['练习', '/practice'], ['资料库', '/library'], ['学习分析', '/analysis']]) {
+      const link = desktopNavigation.getByRole('link', { name: label, exact: true })
+      check(`desktop navigation links to ${label}`, new URL(await link.getAttribute('href'), baseURL).pathname === pathName)
+    }
+    await page.goto(`${baseURL}/chat?panel=sources&conversationId=1`)
+    await page.waitForURL('**/library?conversationId=1')
+    check('old sources link opens the library', true)
+
     await page.setViewportSize({ width: 360, height: 800 })
     await page.goto(`${baseURL}/library?conversationId=1`)
     await page.getByRole('button', { name: '在主聊天继续', exact: true }).waitFor()
@@ -205,6 +218,12 @@ async function main() {
       await drawer.waitFor({ state: 'hidden' })
       await page.waitForFunction(() => window.document.activeElement?.getAttribute('aria-label') === '打开导航')
       check('Escape closes navigation and restores focus', await menu.getAttribute('aria-expanded') === 'false')
+
+      await menu.click()
+      await drawer.getByRole('link', { name: '练习', exact: true }).click()
+      await drawer.waitFor({ state: 'hidden' })
+      await page.waitForURL('**/practice')
+      check('mobile navigation opens the practice page', true)
 
       await menu.click()
       await drawer.waitFor()

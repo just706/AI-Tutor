@@ -33,6 +33,11 @@ public class ConversationController {
         return Result.success(conversationService.createConversation(request));
     }
 
+    @PostMapping("/{conversationId}/messages/{answerId}/branch")
+    public Result<ConversationCreateVO> branch(@PathVariable Long conversationId, @PathVariable Long answerId) {
+        return Result.success(conversationService.branchConversation(conversationId, answerId));
+    }
+
     @GetMapping
     public Result<List<ConversationVO>> listConversations() {
         return Result.success(conversationService.listCurrentUserConversations());

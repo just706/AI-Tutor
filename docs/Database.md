@@ -33,7 +33,10 @@ stage23-review-tasks.sql
 stage24-teaching-binding.sql
 stage25-interactive-demo.sql
 stage26-computing-foundations.sql
+stage27-conversation-branches.sql
 ```
+
+已有数据库启动新版后端前须执行 `stage27-conversation-branches.sql`；该脚本增加两个可空来源字段，不回填旧会话。
 
 `repair-stage6-encoding.sql` 是针对已有环境的字符集修复脚本，不属于新库必跑步骤。脚本中的 `INSERT IGNORE`、更新和条件加列行为仍应在目标库上先检查。
 

@@ -56,10 +56,11 @@ test('ordinary chat displays each delta before completion and adds metadata only
   assert.equal(store.messages[1].streamState, 'streaming')
   assert.equal(store.sending, true)
   options.onDelta('变化率。')
-  finish({ answer: '导数表示变化率。', actions: [{ title: '下一步' }], learningSession: { id: 9 } })
+  finish({ answer: '导数表示变化率。', answerId: 47, actions: [{ title: '下一步' }], learningSession: { id: 9 } })
   await pending
   assert.equal(store.messages.length, 2)
   assert.equal(store.messages[1].streamState, undefined)
+  assert.equal(store.messages[1].id, 47)
   assert.equal(store.messages[1].actions[0].title, '下一步')
   assert.equal(store.activeLearningSession.id, 9)
 })
@@ -116,8 +117,9 @@ test('stop receiving marks partial text incomplete without resending the questio
   }
   const pending = store.sendMessage('解释导数')
   store.stopReceiving()
-  await pending
+  const completed = await pending
   assert.equal(requests, 1)
+  assert.equal(completed, false)
   assert.equal(store.messages[1].messageContent, '部分内容')
   assert.equal(store.messages[1].streamState, 'interrupted')
   assert.equal(store.sending, false)
@@ -202,6 +204,21 @@ test('closing a lesson cannot clear a different conversation opened while the re
   assert.equal(store.activeLearningSession.id,10)
 })
 
+test('a delayed lesson close refreshes the reopened conversation from the server', async () => {
+  const { store, api } = workspace()
+  api.getActiveLearningSession = async () => ({ id: 9, flow: { version: 1, stage: 'DIAGNOSING' } })
+  await store.loadConversations(1)
+  let finish
+  api.closeLearningSession = () => new Promise(resolve => { finish = resolve })
+  const closing = store.completeActiveLearningSession()
+  await store.selectConversation(2)
+  await store.selectConversation(1)
+  api.getActiveLearningSession = async () => null
+  finish()
+  await closing
+  assert.equal(store.activeLearningSession, null)
+})
+
 test('guided answers use restored server version and save the returned step', async () => {
   const {store,api}=workspace()
   api.getActiveLearningSession=async()=>({id:8,flow:{version:4,stage:'CHECKING'}})
@@ -229,6 +246,30 @@ test('failed guided submission reloads committed progress without a phantom mess
   assert.equal(requests,1)
   assert.equal(store.messages.length,2)
   assert.equal(store.activeLearningSession.flow.version,5)
+})
+
+test('late guided recovery cannot replace progress after reopening the same conversation', async () => {
+  const { store, api } = workspace()
+  api.getActiveLearningSession = async () => ({ id: 8, flow: { version: 4, stage: 'CHECKING' } })
+  await store.loadConversations(2)
+  let finishRecovery, startedRecovery
+  const started = new Promise(resolve => { startedRecovery = resolve })
+  api.sendTutorAgentChat = async () => { throw new Error('response lost') }
+  let calls = 0
+  api.listMessages = async () => {
+    if (++calls === 1) {
+      startedRecovery()
+      return new Promise(resolve => { finishRecovery = resolve })
+    }
+    return [{ role: 'assistant', messageContent: '最新进度' }]
+  }
+  const pending = store.sendMessage('B', 'answer').catch(() => {})
+  await started
+  await store.selectConversation(1)
+  await store.selectConversation(2)
+  finishRecovery([{ role: 'assistant', messageContent: '过期进度' }])
+  await pending
+  assert.equal(store.messages[0].messageContent, '最新进度')
 })
 
 test('guided state and late answers cannot leak into another selected conversation', async () => {
@@ -360,6 +401,30 @@ test('an answer saved during a lost response is recovered without another model 
   await store.sendMessage('什么是导数？')
   assert.equal(store.messages.length, 2)
   assert.equal(store.messages[1].messageContent, '已保存的回答')
+})
+
+test('late recovery cannot replace history after leaving and reopening the same conversation', async () => {
+  const { store, api } = workspace()
+  await store.loadConversations(1)
+  let finishRecovery, recoveryStarted
+  const started = new Promise(resolve => { recoveryStarted = resolve })
+  let requestId
+  api.sendRagChat = async (...args) => { requestId = args[3]; throw new Error('connection lost') }
+  let calls = 0
+  api.listMessages = async () => {
+    if (++calls === 1) {
+      recoveryStarted()
+      return new Promise(resolve => { finishRecovery = resolve })
+    }
+    return [{ role: 'assistant', messageContent: '最新历史' }]
+  }
+  const pending = store.sendMessage('导数').catch(() => {})
+  await started
+  await store.selectConversation(2)
+  await store.selectConversation(1)
+  finishRecovery([{ role: 'user', messageContent: '旧恢复结果', ragRequestId: requestId }])
+  await pending
+  assert.equal(store.messages[0].messageContent, '最新历史')
 })
 
 test('checking an active request never submits another attempt', async () => {

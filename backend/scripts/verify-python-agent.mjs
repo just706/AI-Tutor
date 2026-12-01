@@ -129,7 +129,7 @@ try {
     'stage7-question-answer','stage8-rag','stage9-analysis','stage10-agent','stage12-learning-session','stage13-knowledge-map',
     'stage14-learner-memory','stage15-evaluation-governance','stage16-personal-graph','stage17-async-personal-graph',
     'stage18-conversation-documents','stage19-chat-rag-sources','stage20-rag-retry','stage21-tutor-flow','stage22-learning-evidence',
-    'stage23-review-tasks','stage24-teaching-binding']) sql(readFileSync(path.join(backend, 'src/main/resources/db', migration + '.sql'), 'utf8'));
+    'stage23-review-tasks','stage24-teaching-binding','stage27-conversation-branches']) sql(readFileSync(path.join(backend, 'src/main/resources/db', migration + '.sql'), 'utf8'));
   pass('临时数据库初始化，无新增迁移');
   model.listen(0, '127.0.0.1'); await once(model, 'listening');
   const modelBase = `http://127.0.0.1:${model.address().port}`;

@@ -23,3 +23,4 @@ backend/src/main/resources/db/stage23-review-tasks.sql
 backend/src/main/resources/db/stage24-teaching-binding.sql
 backend/src/main/resources/db/stage25-interactive-demo.sql
 backend/src/main/resources/db/stage26-computing-foundations.sql
+backend/src/main/resources/db/stage27-conversation-branches.sql

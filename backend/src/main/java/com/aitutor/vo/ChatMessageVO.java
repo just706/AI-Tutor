@@ -7,6 +7,9 @@ import java.util.List;
 
 public class ChatMessageVO {
 
+    private Long id;
+    public Long getId() { return id; }
+    public void setId(Long value) { id = value; }
     private String role;
     private String messageContent;
     private LocalDateTime createTime;
@@ -41,6 +44,7 @@ public class ChatMessageVO {
                 chatHistory.getMessageContent(),
                 chatHistory.getCreateTime()
         );
+        result.setId(chatHistory.getId());
         result.setRagRequestId(chatHistory.getRagRequestId());
         result.setRagAttempt(chatHistory.getRagAttempt());
         String status = chatHistory.getRagStatus();

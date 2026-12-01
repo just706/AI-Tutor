@@ -53,6 +53,11 @@ const router = createRouter({
           component: () => import('../views/ArrayInsertionView.vue')
         },
         {
+          path: 'demos/cpu-add',
+          name: 'cpuDemo',
+          component: () => import('../features/interactive-3d/lessons/cpu-add/CpuLesson.vue')
+        },
+        {
           path: 'dashboard',
           name: 'dashboard',
           component: () => import('../views/DashboardView.vue')
@@ -117,7 +122,7 @@ router.beforeEach(async (to) => {
   if (to.name === 'agent' && !appConfigStore.agentEnabled) {
     return '/chat'
   }
-  if ((to.name === 'gravityDemo' || to.name === 'linearDemo' || to.name === 'arrayDemo' || to.name === 'demoCatalog') && !appConfigStore.demoEnabled) {
+  if ((to.name === 'gravityDemo' || to.name === 'linearDemo' || to.name === 'arrayDemo' || to.name === 'cpuDemo' || to.name === 'demoCatalog') && !appConfigStore.demoEnabled) {
     return '/chat'
   }
 
@@ -133,6 +138,14 @@ router.beforeEach(async (to) => {
     } catch {
       authStore.logout()
       return '/login'
+    }
+  }
+  if (to.name === 'chat' && typeof to.query.panel === 'string') {
+    const destinations: Record<string, string> = { map: 'knowledgeGraph', practice: 'practice', sources: 'library', progress: 'analysis' }
+    const destination = destinations[to.query.panel]
+    if (destination) {
+      const { panel: _panel, ...query } = to.query
+      return { name: destination, query, replace: true }
     }
   }
 })

@@ -147,6 +147,7 @@ button {
   display: flex;
   min-height: 0;
   flex-direction: column;
+  overflow-y: auto;
   border-right: 1px solid var(--color-border);
   background: #f7faf8;
 }
@@ -680,7 +681,7 @@ button {
   height: 100%;
   min-height: 0;
   max-height: 100%;
-  grid-template-columns: minmax(0, 1fr) 320px;
+  grid-template-columns: minmax(0, 1fr);
   gap: 16px;
 }
 

@@ -16,6 +16,14 @@ public class Conversation {
     private Long userId;
     private String title;
     private String mode;
+    @TableField("parent_conversation_id")
+    private Long parentConversationId;
+    @TableField("parent_message_id")
+    private Long parentMessageId;
+    public Long getParentConversationId() { return parentConversationId; }
+    public void setParentConversationId(Long value) { parentConversationId = value; }
+    public Long getParentMessageId() { return parentMessageId; }
+    public void setParentMessageId(Long value) { parentMessageId = value; }
     @TableField("teaching_knowledge_point_id")
     private Long teachingKnowledgePointId;
     @TableField("document_ids")

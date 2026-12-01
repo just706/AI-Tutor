@@ -10,6 +10,7 @@ import java.util.List;
 public interface ConversationService {
 
     ConversationCreateVO createConversation(CreateConversationRequest request);
+    ConversationCreateVO branchConversation(Long conversationId, Long answerId);
 
     List<ConversationVO> listCurrentUserConversations();
 

@@ -68,7 +68,9 @@ class TutorStrategyFlowTest {
         lenient().when(memories.getActiveMemories(7L)).thenReturn(List.of());
         lenient().when(memories.observeTutorChat(anyLong(), any(), anyString(), anyString(), anyString(), anyString())).thenReturn(List.of());
         lenient().when(histories.insert(any(ChatHistory.class))).thenAnswer(invocation -> {
-            savedMessages.add(invocation.getArgument(0)); return 1;
+            ChatHistory message = invocation.getArgument(0);
+            message.setId((long) savedMessages.size() + 1);
+            savedMessages.add(message); return 1;
         });
         lenient().when(histories.selectList(any())).thenAnswer(invocation -> {
             List<ChatHistory> recent = new ArrayList<>(savedMessages); Collections.reverse(recent); return recent;
@@ -98,6 +100,7 @@ class TutorStrategyFlowTest {
         var result = tutor.chatStream(request("举个例子解释导数"), fragments::add);
         assertEquals(result.getAnswer(), String.join("", fragments));
         assertEquals(2, savedMessages.size());
+        assertEquals(2L, result.getAnswerId());
         assertEquals(result.getAnswer(), savedMessages.get(1).getMessageContent());
         assertEquals(1, savedSteps.size());
         assertEquals("example_first", result.getLearningSession().getTeachingStrategy());

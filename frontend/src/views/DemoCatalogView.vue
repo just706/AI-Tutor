@@ -5,6 +5,7 @@
     <div v-else-if="error" role="alert" class="notice">{{ error }} <button type="button" @click="load">重新加载</button></div>
     <p v-else-if="!courses.length">暂无可用的互动课程。</p>
     <div v-else class="course-grid">
+      <article class="course-card"><span class="badge">计算机组成</span><h2>CPU 如何执行 ADD 指令？</h2><p>修改寄存器，逐步观察一条加法指令的执行过程。</p><RouterLink :to="{ name: 'cpuDemo' }">开始学习 →</RouterLink></article>
       <article v-for="course in courses" :key="course.slug" class="course-card">
         <span class="badge">{{ course.subject === 'physics' ? '物理' : course.subject === 'math' ? '数学' : course.subject === 'computer-science' ? '数据结构' : course.subject }}</span>
         <h2>{{ course.title }}</h2><p>{{ course.summary }}</p>
