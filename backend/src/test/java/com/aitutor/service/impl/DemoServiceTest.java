@@ -45,7 +45,7 @@ class DemoServiceTest {
 
     @Test void mathCourseIsListedSeparatelyAndDoesNotExposeItsAnswer() {
         flags.getFeatures().setDemoEnabled(true);
-        assertEquals(3, service.list(null).size());
+        assertEquals(4, service.list(null).size());
         assertEquals("linear-function", service.list("math").get(0).slug());
         JsonNode course = mapper.valueToTree(service.detail("linear-function"));
         assertEquals("linear-evaluate", course.path("question").path("id").asText());
@@ -64,6 +64,18 @@ class DemoServiceTest {
         }
         JsonNode answer = json("{\"contentVersion\":\"1.0.0\",\"questionId\":\"array-shift-count\",\"answer\":\"3\",\"requestId\":\"d8bc4b25-e299-46be-89aa-cbb7278dab1b\"}");
         assertTrue(service.attempt("array-insertion", answer).correct());
+    }
+
+    @Test void memoryCourseValidatesStateAndGradesAddress() throws Exception {
+        flags.getFeatures().setDemoEnabled(true);
+        assertEquals("memory-read-write", service.list("computer-architecture").get(0).slug());
+        DemoService.validateState("memory-read-write", json("{\"prediction\":\"same\",\"predictionConfirmed\":true,\"selected\":3,\"cell0\":0,\"cell1\":35,\"cell2\":8,\"cell3\":255,\"activeAttemptRequestId\":null}"));
+        for (String value : new String[] {"-1", "256", "1.5"}) {
+            JsonNode bad = json("{\"prediction\":\"same\",\"predictionConfirmed\":true,\"selected\":0,\"cell0\":" + value + ",\"cell1\":35,\"cell2\":8,\"cell3\":21,\"activeAttemptRequestId\":null}");
+            assertEquals(400, assertThrows(BusinessException.class, () -> DemoService.validateState("memory-read-write", bad)).getCode());
+        }
+        JsonNode answer = json("{\"contentVersion\":\"1.0.0\",\"questionId\":\"memory-address\",\"answer\":\"location\",\"requestId\":\"d8bc4b25-e299-46be-89aa-cbb7278dab1b\"}");
+        assertTrue(service.attempt("memory-read-write", answer).correct());
     }
 
     @Test void mathCourseRejectsOutOfRangeAndOtherCourseState() throws Exception {

@@ -2,7 +2,8 @@
   <main class="cpu-page">
     <RouterLink :to="{ name: 'demoCatalog' }">← 返回互动演示</RouterLink>
     <header><p>互动实验 · 计算机组成</p><h1>CPU 如何执行一条 ADD 指令？</h1><p>这是一台用于教学的简化 CPU，不代表完整的真实微架构。</p></header>
-    <div class="layout">
+    <DemoCourseGuide kind="cpu-add" />
+    <div v-show="route.query.page === 'demo'" class="layout">
       <section class="card">
         <h2>观察数据如何流动</h2>
         <div ref="host" class="canvas" aria-hidden="true"></div>
@@ -24,8 +25,10 @@
   </main>
 </template>
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
-import { RouterLink } from 'vue-router'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { RouterLink, useRoute } from 'vue-router'
+import DemoCourseGuide from '../../../../components/DemoCourseGuide.vue'
+const route = useRoute()
 import { createScene } from '../../engine/scene'
 import { initialState, nextStep } from './simulation'
 const parts = [
@@ -48,6 +51,7 @@ let scene: ReturnType<typeof createScene> | null = null
 let timer: ReturnType<typeof setInterval> | null = null
 function select(id: string) { selected.value = id; scene?.highlight(id) }
 function pause() { playing.value = false; if (timer) clearInterval(timer); timer = null }
+watch(() => route.query.page, page => { if (page !== 'demo') pause() })
 function advance() { state.value = nextStep(state.value); select(steps[state.value.step].target); if (state.value.step === 5) pause() }
 function play() { if (playing.value || state.value.step === 5) return; playing.value = true; advance(); if (playing.value) timer = setInterval(advance, 1600) }
 function reset() { pause(); try { state.value = initialState(r1.value, r2.value); select('memory') } catch { /* 原生表单校验负责提示输入错误。 */ } }

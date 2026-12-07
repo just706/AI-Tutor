@@ -19,7 +19,8 @@ export interface GravityDemoState extends DemoStateBase {
 }
 export interface LinearDemoState extends DemoStateBase { k: number; b: number }
 export interface ArrayDemoState extends DemoStateBase { insertIndex: number }
-export type DemoState = GravityDemoState | LinearDemoState | ArrayDemoState
+export interface MemoryDemoState extends DemoStateBase { selected: number; cell0: number; cell1: number; cell2: number; cell3: number }
+export type DemoState = GravityDemoState | LinearDemoState | ArrayDemoState | MemoryDemoState
 
 export interface DemoAttempt {
   questionId: string

@@ -53,6 +53,17 @@ const router = createRouter({
           component: () => import('../views/ArrayInsertionView.vue')
         },
         {
+          path: 'demos/memory-read-write',
+          name: 'memoryDemo',
+          component: () => import('../views/DemoLessonView.vue'),
+          props: { slug: 'memory-read-write' }
+        },
+        {
+          path: 'demos/binary-search',
+          name: 'binarySearchDemo',
+          component: () => import('../views/BinarySearchView.vue')
+        },
+        {
           path: 'demos/cpu-add',
           name: 'cpuDemo',
           component: () => import('../features/interactive-3d/lessons/cpu-add/CpuLesson.vue')
@@ -122,7 +133,7 @@ router.beforeEach(async (to) => {
   if (to.name === 'agent' && !appConfigStore.agentEnabled) {
     return '/chat'
   }
-  if ((to.name === 'gravityDemo' || to.name === 'linearDemo' || to.name === 'arrayDemo' || to.name === 'cpuDemo' || to.name === 'demoCatalog') && !appConfigStore.demoEnabled) {
+  if ((to.name === 'gravityDemo' || to.name === 'linearDemo' || to.name === 'arrayDemo' || to.name === 'cpuDemo' || to.name === 'binarySearchDemo' || to.name === 'demoCatalog') && !appConfigStore.demoEnabled) {
     return '/chat'
   }
 

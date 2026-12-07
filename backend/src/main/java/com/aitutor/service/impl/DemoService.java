@@ -20,6 +20,7 @@ public class DemoService {
     private static final String GRAVITY = "gravity-energy";
     private static final String LINEAR = "linear-function";
     private static final String ARRAY = "array-insertion";
+    private static final String MEMORY = "memory-read-write";
     private final FeatureFlags flags;
     private final JdbcTemplate jdbc;
     private final ObjectMapper mapper;
@@ -42,7 +43,7 @@ public class DemoService {
 
     public List<Course> list(String subject) {
         requireEnabled();
-        return List.of(definition(GRAVITY).course(), definition(LINEAR).course(), definition(ARRAY).course()).stream()
+        return List.of(definition(GRAVITY).course(), definition(LINEAR).course(), definition(ARRAY).course(), definition(MEMORY).course()).stream()
                 .filter(course -> subject == null || subject.isBlank() || course.subject().equals(subject)).toList();
     }
 
@@ -63,6 +64,9 @@ public class DemoService {
                 ARRAY, new Question("array-shift-count", "长度为 4 的顺序表在索引 1 插入一个元素，需要向右移动几个原有元素？",
                 List.of(new Option("1", "1 个"), new Option("3", "3 个"), new Option("4", "4 个")))),
                 "3", "原索引 1、2、3 的三个元素向右移动，腾出索引 1。这里假设已有足够容量。");
+        if (MEMORY.equals(slug)) return new Definition(new Course(MEMORY, "1.0.0", "computer-architecture", "CPU 如何读写存储器", "选择地址，观察数据的读取与写入。", MEMORY,
+                new Question("memory-address", "存储器中的地址表示什么？", List.of(new Option("location", "存储单元的位置"), new Option("data", "单元中保存的数据"), new Option("cpu", "CPU 的运算结果")))),
+                "location", "地址用于定位存储单元；单元中保存的是数据。写入数据时地址不变。");
         throw new BusinessException(404, "演示课程不存在。");
     }
 
@@ -165,6 +169,15 @@ public class DemoService {
         validateState(GRAVITY, state);
     }
     static void validateState(String slug, JsonNode state) {
+        if (MEMORY.equals(slug)) {
+            requireKeys(state, Set.of("prediction", "predictionConfirmed", "selected", "cell0", "cell1", "cell2", "cell3", "activeAttemptRequestId"));
+            validateCommon(state);
+            for (String key : List.of("selected", "cell0", "cell1", "cell2", "cell3")) {
+                JsonNode value = state.get(key);
+                if (!value.isInt() || !inRange(value, 0, key.equals("selected") ? 3 : 255)) throw invalid();
+            }
+            return;
+        }
         if (ARRAY.equals(slug)) {
             requireKeys(state, Set.of("prediction", "predictionConfirmed", "insertIndex", "activeAttemptRequestId"));
             validateCommon(state);

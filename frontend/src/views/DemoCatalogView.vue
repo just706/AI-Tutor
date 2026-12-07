@@ -3,15 +3,16 @@
     <header><p>动手学习</p><h1>互动演示</h1><span>通过预测、操作和练习探索知识。</span></header>
     <p v-if="loading" role="status">正在加载课程…</p>
     <div v-else-if="error" role="alert" class="notice">{{ error }} <button type="button" @click="load">重新加载</button></div>
-    <p v-else-if="!courses.length">暂无可用的互动课程。</p>
-    <div v-else class="course-grid">
+    <div class="course-grid">
+      <article class="course-card"><span class="badge">数据结构</span><h2>二分查找：为什么每次都能排除一半？</h2><p>预测查找方向，逐步缩小范围，比较查找次数。</p><RouterLink :to="{ name: 'binarySearchDemo' }">开始学习 →</RouterLink></article>
       <article class="course-card"><span class="badge">计算机组成</span><h2>CPU 如何执行 ADD 指令？</h2><p>修改寄存器，逐步观察一条加法指令的执行过程。</p><RouterLink :to="{ name: 'cpuDemo' }">开始学习 →</RouterLink></article>
       <article v-for="course in courses" :key="course.slug" class="course-card">
-        <span class="badge">{{ course.subject === 'physics' ? '物理' : course.subject === 'math' ? '数学' : course.subject === 'computer-science' ? '数据结构' : course.subject }}</span>
+        <span class="badge">{{ course.subject === 'computer-architecture' ? '计算机组成' : course.subject === 'physics' ? '物理' : course.subject === 'math' ? '数学' : course.subject === 'computer-science' ? '数据结构' : course.subject }}</span>
         <h2>{{ course.title }}</h2><p>{{ course.summary }}</p>
         <RouterLink v-if="course.slug === 'gravity-energy' && course.template === 'gravity-energy'" :to="{ name: 'gravityDemo' }">开始学习 →</RouterLink>
         <RouterLink v-else-if="course.slug === 'linear-function' && course.template === 'linear-function'" :to="{ name: 'linearDemo' }">开始学习 →</RouterLink>
         <RouterLink v-else-if="course.slug === 'array-insertion' && course.template === 'array-insertion'" :to="{ name: 'arrayDemo' }">开始学习 →</RouterLink>
+        <RouterLink v-else-if="course.slug === 'memory-read-write' && course.template === 'memory-read-write'" :to="{ name: 'memoryDemo' }">开始学习 →</RouterLink>
         <span v-else>该课程暂不可用</span>
       </article>
     </div>

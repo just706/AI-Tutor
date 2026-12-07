@@ -52,5 +52,17 @@ export const demoRegistry: Record<string, DemoPresentation> = {
     defaultParameters: () => ({ insertIndex: 3 }),
     parametersFromState: state => ({ insertIndex: state && 'insertIndex' in state ? state.insertIndex : 3 }),
     stateFromParameters: (base, p) => ({ ...base, insertIndex: p.insertIndex })
+  },
+  'memory-read-write': {
+    subject: '计算机组成', meta: ['4 个存储单元', '地址为二进制', '数据为十进制'],
+    predictionTitle: '向同一个地址写入新数据后，该单元的地址会怎样？', predictionHint: '选择一个地址并写入新数据，观察地址是否改变。',
+    experimentTitle: '选择地址，读写数据', experimentDescription: '选择存储单元，逐步执行读取或写入。试着先写入再读取。',
+    guideTitle: '地址定位，数据存放', guideBefore: '先预测写入前后地址是否变化，再动手验证。',
+    guideAfter: '地址用于定位单元；写入改变单元内容，读取返回当前内容。', formula: '地址 → 存储单元 → 数据',
+    terms: [{ name: '地址', description: '存储单元的位置，本例用两位二进制表示' }, { name: '数据', description: '单元保存的值，本例用 0–255 的十进制数表示' }],
+    experiment: defineAsyncComponent(() => import('./scenes/memory-read-write/MemoryExperiment.vue')),
+    defaultParameters: () => ({ selected: 0, cell0: 12, cell1: 35, cell2: 8, cell3: 21 }),
+    parametersFromState: state => state && 'cell0' in state ? { selected: state.selected, cell0: state.cell0, cell1: state.cell1, cell2: state.cell2, cell3: state.cell3 } : { selected: 0, cell0: 12, cell1: 35, cell2: 8, cell3: 21 },
+    stateFromParameters: (base, p) => ({ ...base, selected: p.selected, cell0: p.cell0, cell1: p.cell1, cell2: p.cell2, cell3: p.cell3 })
   }
 }

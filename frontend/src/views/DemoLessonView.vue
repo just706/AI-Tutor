@@ -15,6 +15,8 @@
       </div>
     </header>
 
+    <DemoCourseGuide :kind="slug" />
+    <div v-show="route.query.page === 'demo'">
     <div class="save-banner" role="status" aria-live="polite">
       <span>{{ saveMessage }}</span>
       <button v-if="saveStatus === 'error'" type="button" @click="retrySave">重试保存</button>
@@ -94,19 +96,22 @@
         <p class="demo-footnote">进度与作答保存在当前账号中。演示结果不会改变知识点掌握度。</p>
       </aside>
     </div>
+    </div>
     </template>
   </main>
 </template>
 
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import { onBeforeRouteLeave, RouterLink } from 'vue-router'
+import { onBeforeRouteLeave, RouterLink, useRoute } from 'vue-router'
+import DemoCourseGuide from '../components/DemoCourseGuide.vue'
+const route = useRoute()
 import { ApiError } from '../api/http'
 import { TOKEN_KEY } from '../api/http'
 import { getDemo, getDemoProgress, saveDemoProgress, submitDemoAttempt } from '../features/demos/api'
 import type { DemoAttempt, DemoCourse, DemoProgress, DemoState } from '../features/demos/types'
 import { demoRegistry } from '../features/demos/registry'
-const props = withDefaults(defineProps<{ slug?: 'gravity-energy' | 'linear-function' | 'array-insertion' }>(), { slug: 'gravity-energy' })
+const props = withDefaults(defineProps<{ slug?: 'gravity-energy' | 'linear-function' | 'array-insertion' | 'memory-read-write' }>(), { slug: 'gravity-energy' })
 const slug = props.slug
 const presentation = demoRegistry[slug]
 
