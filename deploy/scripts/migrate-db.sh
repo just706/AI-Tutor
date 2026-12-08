@@ -22,7 +22,7 @@ while IFS= read -r script_path || [[ -n "$script_path" ]]; do
   name_sql="$(sql_quote "$script_name")"
   checksum_sql="$(sql_quote "$checksum")"
 
-  existing="$(mysql_app -N -B -e "SELECT checksum FROM deployment_migration_ledger WHERE script_name=${name_sql};")"
+  existing="$(mysql_app -N -B -e "SELECT checksum FROM deployment_migration_ledger WHERE script_name=${name_sql};" </dev/null)"
   if [[ "$existing" == "$checksum" ]]; then
     echo "skip $script_name"
     continue
@@ -34,7 +34,7 @@ while IFS= read -r script_path || [[ -n "$script_path" ]]; do
 
   echo "apply $script_name"
   mysql_app < "$script_file"
-  mysql_app -e "INSERT INTO deployment_migration_ledger(script_name, checksum, status, details) VALUES (${name_sql}, ${checksum_sql}, 'success', 'applied by migrate-db.sh');"
+  mysql_app -e "INSERT INTO deployment_migration_ledger(script_name, checksum, status, details) VALUES (${name_sql}, ${checksum_sql}, 'success', 'applied by migrate-db.sh');" </dev/null
 done < "$ORDER_FILE"
 
 echo "Database migration ledger is up to date."

@@ -19,7 +19,8 @@ curl -fsS --max-time 10 "$BASE/api/public/config" >/dev/null
 curl -fsS --max-time 10 "$BASE/api/health" >/dev/null
 curl -fsS --max-time 10 "$BASE/api/health/db" >/dev/null
 
-HEADERS="$(curl -sSI --max-time 10 "$BASE/")"
+curl -fsS --max-time 10 "$BASE/" >/dev/null
+HEADERS="$(curl -fsSI --max-time 10 "$BASE/")"
 if ! printf '%s' "$HEADERS" | grep -qi '^strict-transport-security:'; then
   echo "Missing Strict-Transport-Security header" >&2
   exit 1

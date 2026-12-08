@@ -159,6 +159,8 @@ chmod +x deploy/scripts/*.sh deploy/certbot/*.sh deploy/nginx/entrypoint.sh
 - `CORS_ALLOWED_ORIGINS`，只写 `https://example.com` 这类生产来源
 - `IMAGE_TAG`，使用不可变版本标签，例如 `v0.1.0`
 
+Agent 关闭时保持 `PYTHON_AGENT_ENABLED=false`，并使用 `PYTHON_AGENT_BASE_URL=http://127.0.0.1:8091`；容器间明文 HTTP 地址不符合后端的地址校验。启用 Agent 前需要另外配置和验证受支持的 HTTPS 通信。
+
 首版保持以下开关关闭：
 
 ```text
@@ -201,6 +203,8 @@ PYTHON_AGENT_ENABLED=false
    ```bash
    ./deploy/scripts/smoke.sh
    ```
+
+   检查包含 HTTPS 首页状态、接口和安全响应头；还需用浏览器验证登录及实际问答。
 
 5. 配置定时续期，例如每天检查一次：
 

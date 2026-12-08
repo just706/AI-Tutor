@@ -17,7 +17,9 @@ RESTORE_UPLOADS_DIR="${RESTORE_UPLOADS_DIR:-$ROOT_DIR/restore-uploads/$(date +%Y
 mkdir -p "$RESTORE_UPLOADS_DIR"
 
 DB_SQL="$(sql_quote "$RESTORE_DB")"
-printf 'CREATE DATABASE IF NOT EXISTS %s CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;\n' "$DB_SQL" | mysql_root
+[[ "$RESTORE_DB" =~ ^[A-Za-z0-9_]+$ ]] || { echo "Invalid restore database name" >&2; exit 1; }
+DB_IDENTIFIER="\`$RESTORE_DB\`"
+printf 'CREATE DATABASE IF NOT EXISTS %s CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;\n' "$DB_IDENTIFIER" | mysql_root
 
 gunzip -c "$BACKUP_DIR/db.sql.gz" | mysql_root "$RESTORE_DB"
 

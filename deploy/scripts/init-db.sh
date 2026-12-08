@@ -4,7 +4,9 @@ source "$(dirname "${BASH_SOURCE[0]}")/common.sh"
 
 require_env MYSQL_DATABASE MYSQL_USER MYSQL_PASSWORD MYSQL_ROOT_PASSWORD
 
-DATABASE_SQL="$(sql_quote "$(env_value MYSQL_DATABASE)")"
+DATABASE_NAME="$(env_value MYSQL_DATABASE)"
+[[ "$DATABASE_NAME" =~ ^[A-Za-z0-9_]+$ ]] || { echo "Invalid database name" >&2; exit 1; }
+DATABASE_SQL="\`$DATABASE_NAME\`"
 USER_SQL="$(sql_quote "$(env_value MYSQL_USER)")"
 PASSWORD_SQL="$(sql_quote "$(env_value MYSQL_PASSWORD)")"
 
