@@ -1,6 +1,7 @@
 package com.aitutor.service.impl;
 
 import com.aitutor.ai.*;
+import com.aitutor.config.FeatureFlags;
 import com.aitutor.dto.AiChatRequest;
 import com.aitutor.dto.TutorAgentChatRequest;
 import com.aitutor.entity.*;
@@ -85,6 +86,26 @@ class TutorStrategyFlowTest {
     }
 
     @AfterEach void clearUser() { UserContext.clear(); }
+
+    @Test void ordinaryChatWithExistingSessionWorksWhenSequentialLearningIsDisabled() {
+        FeatureFlags flags = new FeatureFlags();
+        flags.getFeatures().setSequentialLearningEnabled(false);
+        tutor.setFeatureFlags(flags);
+        when(client.chat(anyList())).thenReturn(new AiChatResult("普通回答", 12, 8));
+        TutorAgentChatRequest request = request("解释导数");
+        request.setLearningSessionId(11L);
+        assertEquals("普通回答", tutor.chat(request).getAnswer());
+    }
+
+    @Test void existingSequentialFlowCannotContinueWhenDisabledEvenWithoutSessionId() {
+        FeatureFlags flags = new FeatureFlags();
+        flags.getFeatures().setSequentialLearningEnabled(false);
+        tutor.setFeatureFlags(flags);
+        session.setFlowState("{}");
+        BusinessException ex = assertThrows(BusinessException.class, () -> tutor.chat(request("继续")));
+        assertEquals(403, ex.getCode());
+        verifyNoInteractions(client);
+    }
 
     @Test void streamingKeepsStrategyAndSavesOnlyTheCompletedAnswer() {
         when(client.stream(anyList(), any())).thenAnswer(invocation -> {

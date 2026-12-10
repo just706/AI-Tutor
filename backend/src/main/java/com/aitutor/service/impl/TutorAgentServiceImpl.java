@@ -130,8 +130,7 @@ public class TutorAgentServiceImpl implements TutorAgentService {
     }
 
     private TutorAgentChatVO chatInternal(TutorAgentChatRequest request, AiStreamConsumer consumer) {
-        if (!featureFlags.isSequentialLearningEnabled()
-                && (request.getFlowAction() != null || request.getLearningSessionId() != null)) {
+        if (!featureFlags.isSequentialLearningEnabled() && request.getFlowAction() != null) {
             throw new BusinessException(403, "循序学习当前未开放");
         }
         Long userId = UserContext.getRequired().getId();
@@ -148,6 +147,9 @@ public class TutorAgentServiceImpl implements TutorAgentService {
         LearningSession session = findOrCreateSession(userId, conversation.getId(), request.getLearningSessionId(), intent, detectedTopic);
         if (STATUS_COMPLETED.equals(session.getStatus())) throw new BusinessException(409, "本次学习已结束，请重新打开会话后开始新的学习。");
         if (request.getFlowAction() != null || session.getFlowState() != null) {
+            if (!featureFlags.isSequentialLearningEnabled()) {
+                throw new BusinessException(403, "循序学习当前未开放");
+            }
             if (consumer != null) consumer.status("正在准备学习内容并检查题目…");
             return learningFlowService.advance(conversation, session, request, detectedTopic);
         }
