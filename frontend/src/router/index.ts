@@ -10,7 +10,8 @@ const router = createRouter({
   routes: [
     {
       path: '/',
-      redirect: '/chat'
+      name: 'home',
+      component: () => import('../views/LandingView.vue')
     },
     {
       path: '/login',
@@ -124,6 +125,9 @@ router.beforeEach(async (to) => {
   const requiresAuth = to.matched.some((record) => record.meta.requiresAuth)
 
   await appConfigStore.load()
+  if (to.name === 'home' && authStore.isAuthenticated) {
+    return '/chat'
+  }
   if (to.name === 'register' && !appConfigStore.registrationEnabled) {
     return '/login'
   }
