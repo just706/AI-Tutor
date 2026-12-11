@@ -1,7 +1,7 @@
 <template>
   <div class="landing">
     <header class="landing-header wrap">
-      <RouterLink class="brand" to="/" aria-label="AI Tutor 首页"><span class="brand-mark">A<span>i</span></span><span>AI Tutor</span></RouterLink>
+      <RouterLink class="brand" to="/" aria-label="AI Tutor 首页"><img class="brand-mark" src="/logo.svg" alt="" width="38" height="38" /><span>AI Tutor</span></RouterLink>
       <nav aria-label="主导航"><a href="#how">如何学习</a><a href="#tools">学习工具</a><RouterLink to="/login">登录</RouterLink></nav>
       <RouterLink class="header-action" to="/discover">开始探索 <span aria-hidden="true">↗</span></RouterLink>
     </header>
@@ -43,11 +43,12 @@
       </section>
       <section class="closing"><div class="wrap closing-inner"><div><p>你的下一个问题是什么？</p><h2>从好奇开始，<br>按自己的节奏学习。</h2></div><RouterLink class="primary" to="/discover">进入学习中心 <span aria-hidden="true">↗</span></RouterLink></div></section>
     </main>
-    <footer class="landing-footer wrap"><RouterLink class="brand" to="/"><span class="brand-mark">A<span>i</span></span><span>AI Tutor</span></RouterLink><p>一个陪伴你探索知识的学习空间。</p><div><RouterLink to="/discover">学习中心</RouterLink><RouterLink to="/login">登录</RouterLink><a href="https://github.com/just706/AI-Tutor" target="_blank" rel="noopener noreferrer">GitHub</a></div></footer>
+    <footer class="landing-footer wrap"><RouterLink class="brand" to="/"><img class="brand-mark" src="/logo.svg" alt="" width="38" height="38" /><span>AI Tutor</span></RouterLink><p>一个陪伴你探索知识的学习空间。</p><div><RouterLink to="/discover">学习中心</RouterLink><RouterLink to="/login">登录</RouterLink><a href="https://github.com/just706/AI-Tutor" target="_blank" rel="noopener noreferrer">GitHub</a></div></footer>
   </div>
 </template>
 <script setup lang="ts">
 import { RouterLink } from 'vue-router'
 import '../styles/landing.css'
 </script>
+
 
